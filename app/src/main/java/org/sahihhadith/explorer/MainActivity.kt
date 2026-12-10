@@ -139,7 +139,7 @@ private fun SahihHadithApp(context: Context) {
                         .split(Regex("[^a-z0-9]+"))
                         .filter { it.length > 3 && it !in setOf("with", "from", "over", "into", "that", "this", "prayer", "salah", "salat", "kitab", "book", "hadith", "chapter") }
                     val matchingRecords = corpus.orEmpty().filter { record ->
-                        val inParentTopic = record.topics.any { it.equals(selectedTopic, true) }
+                        val inParentTopic = record.topics.any { it.equals(selectedTopic, true) } && record.hasGrade(org.sahihhadith.explorer.data.HadithGrade.SAHIH)
                         val directSubtopic = record.topics.any { it.equals(selectedSubtopic, true) }
                         val headingMatch = listOfNotNull(record.chapterName, record.bookName)
                             .any { heading -> heading.equals(selectedSubtopic, ignoreCase = true) || requestedWords.any { heading.contains(it, ignoreCase = true) } }
@@ -223,7 +223,7 @@ private fun TopicDetail(id:String, records:List<org.sahihhadith.explorer.data.Ha
     val topic = TopicCatalog.topics.firstOrNull{it.id==id}
     val sourceChapters = remember(id, records) {
         records.asSequence()
-            .filter { record -> record.topics.any { it.equals(id, true) } }
+            .filter { record -> record.hasGrade(org.sahihhadith.explorer.data.HadithGrade.SAHIH) && record.topics.any { it.equals(id, true) } }
             .mapNotNull { record -> record.chapterName?.takeIf { it.isNotBlank() } ?: record.bookName.takeIf { it.isNotBlank() } }
             .distinct()
             .sorted()
