@@ -328,11 +328,25 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text(referenceLine, color=muted, fontSize=12.sp)
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
-            reader.hinglishTransliteration?.let {
-                Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
-                Text(it, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
-                if (reader.transliterationGenerated) Text("Generated from Arabic vowel marks as a Hinglish reading aid.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
-            }
+            Text("TRANSLITERATION / PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
+            Text("URDU SCRIPT", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
+            Text(reader.urduTransliteration ?: "Source-verified Urdu-script transliteration not available for this narration.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            Text("HINGLISH", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
+            Text(reader.hinglishTransliteration ?: "Hinglish transliteration not available.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            if (reader.hinglishTransliterationGenerated) Text("Automatic reading aid only; not a verified pronunciation or tajweed guide.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+            record.transliterations.hinglishAttribution?.let { Text("Hinglish transliteration source: $it", color=muted, fontSize=10.sp) }
+            Text("ENGLISH / ACADEMIC ROMAN", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
+            Text(reader.englishTransliteration ?: "Source-verified English transliteration not available for this narration.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            Text("TRANSLATIONS / MEANINGS", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=24.dp))
+            Text("URDU", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
+            Text(record.translations.urdu ?: "Urdu translation not available in the imported source.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            record.translations.urduAttribution?.let { Text("Translator/source: $it", color=muted, fontSize=10.sp) }
+            Text("HINGLISH", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=12.dp))
+            Text(record.translations.hinglish ?: "Hinglish translation not available in the imported source.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            record.translations.hinglishAttribution?.let { Text("Translator/source: $it", color=muted, fontSize=10.sp) }
+            Text("ENGLISH", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=12.dp))
+            Text(record.translations.english ?: "English translation not available in the imported source.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            record.translations.englishAttribution?.let { Text("Translator/source: $it", color=muted, fontSize=10.sp) }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             if (record.gradingOpinions.isEmpty()) {
                 Text(gradeSummary(record),color=muted,modifier=Modifier.padding(top=5.dp))
