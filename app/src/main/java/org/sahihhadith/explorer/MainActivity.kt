@@ -248,7 +248,7 @@ private fun DetailPlaceholder(title:String, context:String, saved:MutableList<St
         Card(colors=CardDefaults.cardColors(containerColor=surface)) {
             Column(Modifier.padding(18.dp)) {
                 Text("No verified narrations loaded", color=text, fontWeight=FontWeight.Bold)
-                Text("This topic is ready to receive records with Arabic original, Hinglish transliteration, Urdu/Hinglish/English translations, collection, book, number, attributed grading and Quran references.", color=muted, modifier=Modifier.padding(top=8.dp))
+                Text("This topic is ready to receive records with Arabic original, Hinglish transliteration, collection, book, source number, attributed grading and Quran references.", color=muted, modifier=Modifier.padding(top=8.dp))
             }
         }
         Text("Source and grading transparency is preserved for every imported record.", color=muted, modifier=Modifier.padding(top=14.dp))
@@ -367,8 +367,6 @@ private fun QuranScreen(text:Color, muted:Color, surface:Color, records:List<org
                     Text("${ref.surahName} ${ref.surahNumber}:${ref.ayahStart}${if(ref.ayahEnd>ref.ayahStart) "-${ref.ayahEnd}" else ""}", color=text, fontWeight=FontWeight.Bold)
                     Text(if(ref.relationship == org.sahihhadith.explorer.data.ReferenceRelationship.DIRECT_QUOTATION) "Direct quotation" else "Related theme", color=Gold, fontSize=12.sp)
                     ref.arabicText?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
-                    ref.translations.hinglish?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
-                    ref.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=4.dp)) }
                     Text("${record.collectionName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
                     record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                 }
