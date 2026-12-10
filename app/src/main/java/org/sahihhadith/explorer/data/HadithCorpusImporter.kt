@@ -60,8 +60,9 @@ object HadithCorpusImporter {
         require(!hinglishMeaning.equals(pronunciation, ignoreCase = true)) {
             "translations.hinglish must be a natural Hinglish meaning, not a copy of Arabic pronunciation."
         }
-        val gradingJson = item.optJSONArray("grading_opinions")
-            ?: throw IllegalArgumentException("grading_opinions array is required.")
+        // Missing/empty grading is valid source data, but it is never treated as Sahih.
+        // Such records are placed in the app's explicit Unverified section.
+        val gradingJson = item.optJSONArray("grading_opinions") ?: JSONArray()
         val gradings = (0 until gradingJson.length()).map { index ->
             val opinion = gradingJson.getJSONObject(index)
             GradingOpinion(
@@ -70,7 +71,6 @@ object HadithCorpusImporter {
                 explanation = opinion.optStringOrNull("explanation")
             )
         }
-        require(gradings.isNotEmpty()) { "at least one attributed grading is required" }
 
         val topicsArray = item.optJSONArray("topics") ?: JSONArray()
         val topics = (0 until topicsArray.length()).map { topicsArray.getString(it) }
