@@ -1,0 +1,66 @@
+package org.sahihhadith.explorer.data
+
+enum class HadithGrade {
+    SAHIH, HASAN, DAIF, MAWDU, UNVERIFIED
+}
+
+data class TranslationSet(
+    val urdu: String? = null,
+    val hinglish: String? = null,
+    val english: String? = null
+)
+
+data class QuranReference(
+    val surahNumber: Int,
+    val surahName: String,
+    val ayahStart: Int,
+    val ayahEnd: Int = ayahStart,
+    val relationship: ReferenceRelationship,
+    val arabicText: String? = null,
+    val translations: TranslationSet = TranslationSet()
+) {
+    init {
+        require(surahNumber in 1..114)
+        require(ayahStart > 0 && ayahEnd >= ayahStart)
+    }
+}
+
+enum class ReferenceRelationship {
+    DIRECT_QUOTATION,
+    RELATED_THEME
+}
+
+data class GradingOpinion(
+    val grade: HadithGrade,
+    val scholarOrAuthority: String,
+    val explanation: String? = null
+)
+
+data class HadithRecord(
+    val id: String,
+    val arabicText: String,
+    val hinglishTransliteration: String? = null,
+    val translations: TranslationSet = TranslationSet(),
+    val collectionName: String,
+    val bookName: String,
+    val hadithNumber: String,
+    val chapterName: String? = null,
+    val topics: List<String> = emptyList(),
+    val gradingOpinions: List<GradingOpinion>,
+    val quranReferences: List<QuranReference> = emptyList(),
+    val sourceUrl: String? = null,
+    val textEdition: String? = null
+) {
+    init {
+        require(id.isNotBlank())
+        require(arabicText.isNotBlank())
+        require(collectionName.isNotBlank() && bookName.isNotBlank() && hadithNumber.isNotBlank())
+        require(gradingOpinions.isNotEmpty()) { "At least one attributed grading is required." }
+    }
+
+    /**
+     * A record belongs in a grade filter only when an attributed grading supports it.
+     * Disputed opinions remain attached to the record and should be shown to readers.
+     */
+    fun hasGrade(grade: HadithGrade): Boolean = gradingOpinions.any { it.grade == grade }
+}
