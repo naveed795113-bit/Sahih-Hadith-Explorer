@@ -6,9 +6,10 @@ import org.json.JSONObject
 /**
  * Imports the app's versioned, provenance-preserving corpus format.
  *
- * Strict by design: records without Arabic, natural Roman-Urdu/Hinglish
- * pronunciation, a Hinglish meaning, item-level source credit, or an
- * attributed grade are rejected rather than silently completed or guessed.
+ * Strict by design: records without Arabic, item-level source credit,
+ * collection/book/number, or a translations object are rejected. Natural
+ * Hinglish meaning and source-provided pronunciation are optional; missing
+ * grades remain Unverified and are never silently completed or guessed.
  */
 object HadithCorpusImporter {
     data class ImportResult(
