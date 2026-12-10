@@ -92,7 +92,7 @@ private fun SahihHadithApp(context: Context) {
                 selectedCollection != null -> EmptyResults(selectedCollection!!, "Collection catalogue is prepared. Verified edition data has not yet been imported.", text, muted)
                 else -> when(tab) {
                     "Topics" -> TopicScreen(text, muted, surface) { selectedTopic=it }
-                    "Search" -> SearchScreen(query, {query=it}, text, muted, surface)
+                    "Search" -> SearchScreen(query, {query=it}, text, muted, surface, corpus.orEmpty())
                     "Quran" -> QuranScreen(text, muted, surface)
                     "Saved" -> SavedScreen(saved, text, muted, surface) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
@@ -175,14 +175,32 @@ private fun DetailPlaceholder(title:String, context:String, saved:MutableList<St
 }
 
 @Composable
-private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color) {
+private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>) {
     Column(Modifier.fillMaxSize().padding(18.dp)) {
         Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
         OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
         Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
         listOf("Arabic original","Hinglish transliteration","Urdu translation","Hinglish translation","English translation","Collection and Hadith number","Topic and subtopic").forEach { ListRow(it,"Included when verified records are imported",text,muted,surface){} }
         Spacer(Modifier.height(12.dp))
-        Text(if(query.isBlank()) "Enter a keyword to search the imported corpus." else "No results yet: the verified Hadith dataset has not been imported.", color=muted)
+        val matches = remember(query, records) {
+            if (query.isBlank()) emptyList() else records.filter { record ->
+                listOfNotNull(record.arabicText, record.hinglishTransliteration, record.translations.hinglish,
+                    record.translations.urdu, record.translations.english, record.collectionName,
+                    record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "))
+                    .any { it.contains(query.trim(), ignoreCase = true) }
+            }.take(100)
+        }
+        if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the bundled verified corpus.", color=muted)
+        matches.forEach { record ->
+            Card(Modifier.fillMaxWidth().padding(vertical=4.dp), colors=CardDefaults.cardColors(containerColor=surface)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(record.arabicText, color=text, fontSize=20.sp)
+                    Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
+                    Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+                    Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
+                }
+            }
+        }
     }
 }
 
