@@ -331,9 +331,13 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text("TRANSLITERATION / PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
             Text("URDU SCRIPT", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
             Text(reader.urduTransliteration ?: "Source-verified Urdu-script transliteration not available for this narration.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
-            Text("HINGLISH", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
-            Text(reader.hinglishTransliteration ?: "Hinglish transliteration not available.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
-            if (reader.hinglishTransliterationGenerated) Text("Automatic reading aid only; not a verified pronunciation or tajweed guide.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+            Text("HINGLISH TRANSLITERATION (SOURCE-PROVIDED)", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
+            Text(reader.hinglishTransliteration ?: "Verified Hinglish transliteration is not available for this narration.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+            reader.generatedHinglishReadingAid?.let { aid ->
+                Text("AUTOMATIC APPROXIMATION — NOT VERIFIED", color=muted, fontWeight=FontWeight.SemiBold, fontSize=10.sp, modifier=Modifier.padding(top=12.dp))
+                Text(aid, color=muted, fontSize=(15*fontScale).sp, modifier=Modifier.padding(top=4.dp))
+                Text("Generated mechanically from Arabic script. Short vowels, pronunciation and tajweed may be wrong; do not treat this as an authoritative transliteration.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+            }
             record.transliterations.hinglishAttribution?.let { Text("Hinglish transliteration source: $it", color=muted, fontSize=10.sp) }
             Text("ENGLISH / ACADEMIC ROMAN", color=muted, fontWeight=FontWeight.SemiBold, fontSize=11.sp, modifier=Modifier.padding(top=10.dp))
             Text(reader.englishTransliteration ?: "Source-verified English transliteration not available for this narration.", color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=4.dp))
