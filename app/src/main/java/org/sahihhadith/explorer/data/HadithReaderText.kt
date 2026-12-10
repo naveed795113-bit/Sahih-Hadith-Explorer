@@ -13,7 +13,7 @@ data class HadithReaderText(
 
 fun HadithRecord.readerText(): HadithReaderText = HadithReaderText(
     arabicOriginal = arabicText,
-    arabicPronunciationGuide = hinglishTransliteration?.takeIf { it.isNotBlank() }
+    hinglishTransliteration = hinglishTransliteration?.takeIf { it.isNotBlank() }
         ?: ArabicHinglishTransliterator.transliterate(arabicText).takeIf { it.isNotBlank() },
-    pronunciationGenerated = hinglishTransliteration.isNullOrBlank()
+    transliterationGenerated = hinglishTransliteration.isNullOrBlank()
 )
