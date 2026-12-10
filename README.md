@@ -15,7 +15,7 @@ The Android GitHub Actions build fetches the Unlicense Arabic editions for Sahih
 ## Corpus import format (schema version 1)
 A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. A syntactically valid empty starter file is provided at `docs/hadith-corpus-template.json`; replace the dataset ID and populate it only with records whose text, translation and redistribution rights have been checked; any supplied grading must be source-attributed. Each record requires:
 - `id`, `arabic_text`, and `source_attribution`. `hinglish_transliteration` (pronunciation in Roman Urdu/Hinglish) is optional when no source-provided pronunciation exists; the reader then generates a visibly labelled mechanical reading aid.
-- `collection_name`, `book_name`, and `hadith_number`.
+- `collection_name`, `book_name`, and `hadith_number`; optional `arabic_number` preserves a collection's alternate source numbering.
 - `translations.hinglish` (optional natural Hinglish meaning) and `translations.hinglish_attribution` (required only when that meaning is supplied). The Arabic pronunciation transliteration is the separate optional `hinglish_transliteration` field; it is not a translation.
 - Optional `grading_opinions`, each with `grade` and `scholar_or_authority`. Allowed grade values: `SAHIH`, `HASAN`, `DAIF`, `MAWDU`, `UNVERIFIED`. If the source provides no grading, omit the array or leave it empty; the app places that record in **Unverified** and never infers a grade.
 - Optional Urdu/English translations and their attribution, topic IDs, source URL, edition, chapter and Quran references.
