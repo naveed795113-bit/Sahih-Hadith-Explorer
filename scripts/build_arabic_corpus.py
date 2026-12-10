@@ -307,8 +307,10 @@ def main():
     if actual_collections != expected_collections:
         raise SystemExit(f"Collection coverage mismatch: missing={sorted(expected_collections - actual_collections)}, unexpected={sorted(actual_collections - expected_collections)}")
     titled = sum(not r["book_name"].startswith("Book ") for r in records)
-    topical = sum(bool(r["topics"]) for r in records)
-    print(f"Validated section titles on {titled}/{len(records)} records; topic-tagged {topical}/{len(records)}.")
+    topic_tagged = sum(bool(r["topics"]) for r in records)
+    subject_tagged = sum(any(tag != "other" for tag in r["topics"]) for r in records)
+    other_chapters = sum("other" in r["topics"] for r in records)
+    print(f"Validated section titles on {titled}/{len(records)} records; topic-tagged {topic_tagged}/{len(records)}; subject-classified {subject_tagged}; other source chapters {other_chapters}.")
     print("Collection counts: " + ", ".join(f"{name}={count}" for name, count in Counter(r["collection_name"] for r in records).items()))
     print("Grade-opinion counts: " + ", ".join(f"{grade}={count}" for grade, count in Counter(op["grade"] for r in records for op in r["grading_opinions"]).items()))
     OUT.parent.mkdir(parents=True, exist_ok=True)
