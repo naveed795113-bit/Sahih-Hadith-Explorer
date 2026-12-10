@@ -63,7 +63,7 @@ class LocalHadithRepository(records: List<HadithRecord> = emptyList()) : HadithR
     private fun searchableText(record: HadithRecord): String = listOfNotNull(
         record.id,
         record.arabicText,
-        record.hinglishTransliteration,
+        record.hinglishTransliteration ?: ArabicHinglishTransliterator.transliterate(record.arabicText),
         record.translations.urdu,
         record.translations.hinglish,
         record.translations.english,
