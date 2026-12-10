@@ -30,6 +30,7 @@ object ArabicHinglishTransliterator {
         val out = StringBuilder()
         var previousBase: Char? = null
         var previousShortVowel: Char? = null
+        var previousWasFathatan = false
         var index = 0
         while (index < arabic.length) {
             val ch = arabic[index]
@@ -38,17 +39,20 @@ object ArabicHinglishTransliterator {
                     val base = previousBase
                     if (base != null) out.append(letters[base] ?: "")
                 }
-                ch == FATHA -> { out.append('a'); previousShortVowel = FATHA }
-                ch == DAMMA -> { out.append('u'); previousShortVowel = DAMMA }
-                ch == KASRA -> { out.append('i'); previousShortVowel = KASRA }
-                ch == FATHATAN -> { out.append("an"); previousShortVowel = null }
-                ch == DAMMATAN -> { out.append("un"); previousShortVowel = null }
-                ch == KASRATAN -> { out.append("in"); previousShortVowel = null }
+                ch == FATHA -> { out.append('a'); previousShortVowel = FATHA; previousWasFathatan = false }
+                ch == DAMMA -> { out.append('u'); previousShortVowel = DAMMA; previousWasFathatan = false }
+                ch == KASRA -> { out.append('i'); previousShortVowel = KASRA; previousWasFathatan = false }
+                ch == FATHATAN -> { out.append("an"); previousShortVowel = null; previousWasFathatan = true }
+                ch == DAMMATAN -> { out.append("un"); previousShortVowel = null; previousWasFathatan = false }
+                ch == KASRATAN -> { out.append("in"); previousShortVowel = null; previousWasFathatan = false }
                 ch == SUKUN || ch == '\u0640' || ch in '\u0640'..'\u065F' -> Unit
                 ch == 'ا' && previousBase != null -> {
-                    if (previousShortVowel == FATHA && out.isNotEmpty()) out.setLength(out.length - 1)
-                    out.append("aa")
+                    if (!previousWasFathatan) {
+                        if (previousShortVowel == FATHA && out.isNotEmpty()) out.setLength(out.length - 1)
+                        out.append("aa")
+                    }
                     previousShortVowel = null
+                    previousWasFathatan = false
                 }
                 ch == 'و' && previousBase != null -> {
                     if (previousShortVowel == DAMMA && out.isNotEmpty()) {
@@ -56,6 +60,7 @@ object ArabicHinglishTransliterator {
                         out.append("oo")
                     } else out.append('w')
                     previousShortVowel = null
+                    previousWasFathatan = false
                 }
                 ch == 'ي' && previousBase != null -> {
                     if (previousShortVowel == KASRA && out.isNotEmpty()) {
@@ -63,11 +68,13 @@ object ArabicHinglishTransliterator {
                         out.append("ee")
                     } else out.append('y')
                     previousShortVowel = null
+                    previousWasFathatan = false
                 }
                 letters.containsKey(ch) -> {
                     out.append(letters.getValue(ch))
                     previousBase = ch
                     previousShortVowel = null
+                    previousWasFathatan = false
                 }
                 ch.isWhitespace() || ch in "،؛؟.,:()[]{}" -> {
                     out.append(ch)
