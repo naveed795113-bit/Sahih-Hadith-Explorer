@@ -253,7 +253,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                     record.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                     Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
-                    record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
+
                     Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
                 }
             }
@@ -270,6 +270,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
             Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
             record.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+            record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
         }
     }
