@@ -187,7 +187,7 @@ private fun TopicDetail(id:String, text:Color, muted:Color, surface:Color, fontS
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item { Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold); Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=16.dp)); Text("SUBTOPICS", color=Gold, fontWeight=FontWeight.Bold) }
         items(topic?.subtopics ?: emptyList()) { sub -> ListRow(sub, "Open topic", text, muted, surface) { onSubtopic(sub) } }
-        item { Text("Narration results will appear here after verified corpus import.", color=muted, modifier=Modifier.padding(12.dp)) }
+        item { Text("Choose a subtopic to open its matching narrations from the imported corpus.", color=muted, modifier=Modifier.padding(12.dp)) }
     }
 }
 
