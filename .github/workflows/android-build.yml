@@ -8,8 +8,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: android-build-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep each build independent; new commits must not cancel an active APK build.
+  group: android-build-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   android-apks:
