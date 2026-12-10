@@ -26,10 +26,12 @@ jobs:
         run: python3 -m py_compile scripts/build_arabic_corpus.py
       - name: Acquire seven Arabic Hadith collections
         run: python3 scripts/build_arabic_corpus.py
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build debug and installable release APKs
+        run: gradle assembleDebug assembleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: sahih-hadith-explorer-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: sahih-hadith-explorer-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
