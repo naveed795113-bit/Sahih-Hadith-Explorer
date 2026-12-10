@@ -8,7 +8,7 @@ package org.sahihhadith.explorer.data
 object ArabicHinglishTransliterator {
     private val letters = mapOf(
         'ء' to "'", 'آ' to "aa", 'أ' to "'", 'ؤ' to "'", 'إ' to "'", 'ئ' to "'",
-        'ا' to "a", 'ب' to "b", 'ت' to "t", 'ث' to "th", 'ج' to "j",
+        'ا' to "a", 'ٱ' to "a", 'ۥ' to "u", 'ۦ' to "i", 'ب' to "b", 'ت' to "t", 'ث' to "th", 'ج' to "j",
         'ح' to "h", 'خ' to "kh", 'د' to "d", 'ذ' to "z", 'ر' to "r",
         'ز' to "z", 'س' to "s", 'ش' to "sh", 'ص' to "s", 'ض' to "z",
         'ط' to "t", 'ظ' to "z", 'ع' to "'", 'غ' to "gh", 'ف' to "f",
