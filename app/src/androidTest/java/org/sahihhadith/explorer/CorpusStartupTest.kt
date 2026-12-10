@@ -26,7 +26,7 @@ class CorpusStartupTest {
     @Test
     fun bundledOfflineCorpusLoadsAndTopicNavigationWorks() {
         composeRule.waitUntil(timeoutMillis = 120_000) {
-            composeRule.onAllNodesWithText("35905 records loaded")
+            composeRule.onAllNodesWithText("Loaded 35905 Hadith records")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Topics").performClick()
