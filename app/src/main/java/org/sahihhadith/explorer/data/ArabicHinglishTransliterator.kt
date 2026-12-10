@@ -45,7 +45,7 @@ object ArabicHinglishTransliterator {
                 ch == FATHATAN -> { out.append("an"); previousShortVowel = null; previousWasFathatan = true }
                 ch == DAMMATAN -> { out.append("un"); previousShortVowel = null; previousWasFathatan = false }
                 ch == KASRATAN -> { out.append("in"); previousShortVowel = null; previousWasFathatan = false }
-                ch == SUKUN || ch == '\u0640' || ch in '\u0640'..'\u065F' -> Unit
+                ch == SUKUN || ch == '\u0640' || ch in '\u0640'..'\u065F' || ch == '\u200E' || ch == '\u200F' -> Unit
                 ch == 'ا' && previousBase != null -> {
                     if (!previousWasFathatan) {
                         if (previousShortVowel == FATHA && out.isNotEmpty()) out.setLength(out.length - 1)
