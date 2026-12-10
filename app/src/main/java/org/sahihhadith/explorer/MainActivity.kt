@@ -247,7 +247,8 @@ private fun DetailPlaceholder(title:String, context:String, saved:MutableList<St
 private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
     val matches = remember(query, records) {
         if (query.isBlank()) emptyList() else records.filter { record ->
-            listOfNotNull(record.arabicText, record.hinglishTransliteration,
+            listOfNotNull(record.arabicText, record.hinglishTransliteration
+                    ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText),
                 record.collectionName,
                 record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "),
                 record.gradingOpinions.joinToString(" ") { "${it.grade} ${it.scholarOrAuthority} ${it.explanation.orEmpty()}" },
