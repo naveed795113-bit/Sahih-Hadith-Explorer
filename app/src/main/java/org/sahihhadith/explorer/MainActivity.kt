@@ -119,7 +119,7 @@ private fun SahihHadithApp(context: Context) {
                 selectedSubtopic != null -> HadithListScreen(selectedSubtopic!!, corpus.orEmpty().filter { it.topics.any { tag -> tag.equals(selectedTopic, true) || tag.equals(selectedSubtopic, true) } }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
                 selectedTopic != null -> TopicDetail(selectedTopic!!, text, muted, surface, fontScale) { selectedSubtopic=it }
                 selectedGrade != null -> {
-                    val grade = when(selectedGrade) { "Sahih" -> org.sahihhadith.explorer.data.HadithGrade.SAHIH; "Hasan" -> org.sahihhadith.explorer.data.HadithGrade.HASAN; "Da'if" -> org.sahihhadith.explorer.data.HadithGrade.DAIF; else -> org.sahihhadith.explorer.data.HadithGrade.MAWDU }
+                    val grade = when(selectedGrade) { "Sahih" -> org.sahihhadith.explorer.data.HadithGrade.SAHIH; "Hasan" -> org.sahihhadith.explorer.data.HadithGrade.HASAN; "Da'if" -> org.sahihhadith.explorer.data.HadithGrade.DAIF; "Mawdu" -> org.sahihhadith.explorer.data.HadithGrade.MAWDU; else -> org.sahihhadith.explorer.data.HadithGrade.UNVERIFIED }
                     HadithListScreen("$selectedGrade narrations", corpus.orEmpty().filter { it.hasGrade(grade) }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedGrade=null })
                 }
                 selectedCollection != null -> HadithListScreen(selectedCollection!!, corpus.orEmpty().filter { it.collectionName.equals(selectedCollection, true) }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedCollection=null })
@@ -154,12 +154,12 @@ private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: In
             Spacer(Modifier.height(22.dp))
             Text("AUTHENTICITY CATEGORIES", color=text, fontWeight=FontWeight.Bold, letterSpacing=1.sp)
         }
-        items(listOf("Sahih","Hasan","Da'if","Mawdu")) { grade ->
+        items(listOf("Sahih","Hasan","Da'if","Mawdu","Unverified")) { grade ->
             Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{onGrade(grade)}, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Row(Modifier.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
                     Text("۞", color=Gold, fontSize=22.sp)
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(grade, color=text, fontWeight=FontWeight.Bold); Text(when(grade){"Sahih"->"Authentic";"Hasan"->"Good";"Da'if"->"Weak";else->"Fabricated — clearly separated"}, color=muted, fontSize=12.sp) }
+                    Column(Modifier.weight(1f)) { Text(grade, color=text, fontWeight=FontWeight.Bold); Text(when(grade){"Sahih"->"Authentic";"Hasan"->"Good";"Da'if"->"Weak";"Mawdu"->"Fabricated — clearly separated";else->"Grading not verified — separate section"}, color=muted, fontSize=12.sp) }
                     Icon(Icons.Default.ChevronRight, null, tint=muted)
                 }
             }
@@ -215,7 +215,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                 record.translations.urdu, record.translations.english, record.collectionName,
                 record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "))
                 .any { it.contains(query.trim(), ignoreCase = true) }
-        }.take(100)
+        }
     }
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
         item {
@@ -243,6 +243,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
     Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface)) {
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
+            record.hinglishTransliteration?.let { Text("HINGLISH PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(it, color=text, modifier=Modifier.padding(top=3.dp)) }
             Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
             Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
