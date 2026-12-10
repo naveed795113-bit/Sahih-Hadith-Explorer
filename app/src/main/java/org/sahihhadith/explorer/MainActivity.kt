@@ -311,7 +311,14 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
             reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)); if (reader.pronunciationGenerated) Text("Automatically rendered from Arabic script; verify recitation with a qualified teacher.",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
-            if (record.gradingOpinions.isEmpty()) Text(gradeSummary(record),color=muted,modifier=Modifier.padding(top=5.dp)) else record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
+            if (record.gradingOpinions.isEmpty()) {
+                Text(gradeSummary(record),color=muted,modifier=Modifier.padding(top=5.dp))
+            } else record.gradingOpinions.forEach { opinion ->
+                Column(modifier=Modifier.padding(top=7.dp)) {
+                    Text("${opinion.grade} — ${opinion.scholarOrAuthority}",color=text)
+                    opinion.explanation?.let { Text(it,color=muted,fontSize=11.sp,modifier=Modifier.padding(top=2.dp)) }
+                }
+            }
             Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             Text(record.sourceAttribution ?: "Source attribution not supplied",color=muted,modifier=Modifier.padding(top=6.dp))
             Button(onClick={onSave(record)},modifier=Modifier.fillMaxWidth().padding(top=20.dp)) { Text(if(isSaved) "Remove bookmark" else "Save narration") }
