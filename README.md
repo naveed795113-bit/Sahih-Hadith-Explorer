@@ -1,21 +1,25 @@
 # Sahih Hadith Explorer
 
-An offline-first Android app for researching Hadith by topic and collection, with separate Sahih, Hasan, Da'if and Mawdu sections.
+An Android Hadith research app designed around topic-wise discovery, transparent grading and source references.
 
-## Planned capabilities
-- Topic-wise discovery and collection/book/chapter browsing.
-- Arabic source, Hinglish transliteration, Urdu, Hinglish and English translations.
-- Source, book name, Hadith number, grading authority and grading notes.
-- Quran section with verified Surah/Ayah references.
-- Search, bookmarks and offline reading.
+## Implemented in the current starter release
+- Native Android interface built with Kotlin, Jetpack Compose and Material 3.
+- Home screen with distinct Sahih, Hasan, Da'if and Mawdu entry points.
+- Topic catalogue with detailed subtopic navigation, including Salah topics such as obligation, prayer times, Wudu, Adhan, congregation, Qiyam, Ruku, Sujud, Tashahhud, Jumu'ah and voluntary prayers.
+- Collection catalogue entry points.
+- Search screen prepared for Arabic, transliteration, translations, source and topic search.
+- Quran references screen prepared for Surah/Ayah-linked references.
+- Saved-items screen and local reader preferences for dark mode and font scaling.
+- Offline-first repository interface and a strict empty-corpus implementation.
+- GitHub Actions workflow to compile a debug APK on pushes and pull requests.
 
-## Data integrity
-No invented or unverified narrations are shipped. Every narration must retain its source and grading provenance. Scholarly grading differences are attributed rather than silently resolved. Quranic references are labelled as direct quotations or related references.
+## Data integrity — important
+The repository does **not** ship a complete Hadith or Quran corpus yet. Empty states are intentional. No sample narration, grading, Quran verse or translation is fabricated. A production corpus still needs to be imported from appropriately licensed and authoritative datasets, with exact source edition, book, number, text provenance, translations and attributed grading opinions retained. Disputed scholarly gradings must remain visible.
 
-The initial commit establishes the Android app foundation. A comprehensive multilingual corpus must be imported from licensed, authoritative datasets before the library can be described as complete.
+The app must not be described as a complete Hadith encyclopedia until that data import, validation and review are finished.
 
 ## Build
-Open in Android Studio, sync Gradle, then select Build > Build Bundle(s) / APK(s) > Build APK(s).
+The GitHub Actions workflow runs `gradle assembleDebug` with Gradle 8.9 and Java 17, then publishes the debug APK as a workflow artifact when the build succeeds. You can also open the project in Android Studio and run the app on an Android device or emulator.
 
-## Stack
-Kotlin, Jetpack Compose, Material 3 and Navigation Compose.
+## Technology
+Kotlin • Jetpack Compose • Material 3 • Android Gradle Plugin 8.7.3
