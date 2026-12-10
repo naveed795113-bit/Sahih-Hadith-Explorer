@@ -55,10 +55,13 @@ object HadithCorpusImporter {
         val sourceCredit = item.requiredString("source_attribution")
         val translationsJson = item.optJSONObject("translations")
             ?: throw IllegalArgumentException("translations object is required.")
-        val hinglishMeaning = translationsJson.requiredString("hinglish")
-        val hinglishCredit = translationsJson.requiredString("hinglish_attribution")
-        require(!hinglishMeaning.equals(pronunciation, ignoreCase = true)) {
+        val hinglishMeaning = translationsJson.optStringOrNull("hinglish")
+        val hinglishCredit = translationsJson.optStringOrNull("hinglish_attribution")
+        require(hinglishMeaning == null || !hinglishMeaning.equals(pronunciation, ignoreCase = true)) {
             "translations.hinglish must be a natural Hinglish meaning, not a copy of Arabic pronunciation."
+        }
+        require(hinglishMeaning == null || hinglishCredit != null) {
+            "translations.hinglish_attribution is required when a natural Hinglish meaning is supplied."
         }
         // Missing/empty grading is valid source data, but it is never treated as Sahih.
         // Such records are placed in the app's explicit Unverified section.
