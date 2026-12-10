@@ -19,6 +19,7 @@ BOOKS = [
     ("ara-tirmidhi.min.json", "Jami' at-Tirmidhi"),
     ("ara-nasai.min.json", "Sunan an-Nasa'i"),
     ("ara-ibnmajah.min.json", "Sunan Ibn Majah"),
+    ("ara-malik.min.json", "Muwatta Malik"),
 ]
 
 def fetch(filename):
@@ -275,7 +276,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
-        "dataset_id": "fawazahmed0-arabic-six-books-v1",
+        "dataset_id": "fawazahmed0-arabic-seven-collections-v1",
         "records": records
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
