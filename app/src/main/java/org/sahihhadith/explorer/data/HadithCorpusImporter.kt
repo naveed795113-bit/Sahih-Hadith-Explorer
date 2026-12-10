@@ -104,11 +104,17 @@ object HadithCorpusImporter {
         if (array == null) return emptyList()
         return (0 until array.length()).map { index ->
             val ref = array.getJSONObject(index)
+            val surahNumber = ref.getInt("surah_number")
+            val ayahStart = ref.getInt("ayah_start")
+            val ayahEnd = ref.optInt("ayah_end", ayahStart)
+            require(surahNumber in 1..114) { "quran_references[$index]: surah_number must be 1..114." }
+            require(ayahStart > 0 && ayahEnd >= ayahStart) { "quran_references[$index]: invalid ayah range." }
+            require(ayahEnd <= surahAyahCounts[surahNumber - 1]) { "quran_references[$index]: ayah exceeds the surah length." }
             QuranReference(
-                surahNumber = ref.getInt("surah_number"),
+                surahNumber = surahNumber,
                 surahName = ref.requiredString("surah_name"),
-                ayahStart = ref.getInt("ayah_start"),
-                ayahEnd = ref.optInt("ayah_end", ref.getInt("ayah_start")),
+                ayahStart = ayahStart,
+                ayahEnd = ayahEnd,
                 relationship = ReferenceRelationship.valueOf(ref.requiredString("relationship").uppercase()),
                 arabicText = ref.optStringOrNull("arabic_text"),
                 translations = TranslationSet(
@@ -122,6 +128,15 @@ object HadithCorpusImporter {
             )
         }
     }
+
+    // Canonical ayah counts in Quran surah order; catches invalid references at import time.
+    private val surahAyahCounts = intArrayOf(
+        7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+        112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,
+        89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,
+        12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,
+        30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6
+    )
 
     private fun JSONObject.requiredString(key: String): String =
         optString(key).trim().also { require(it.isNotEmpty()) { "$key is required." } }
