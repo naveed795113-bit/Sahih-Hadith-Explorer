@@ -25,7 +25,8 @@ def fetch(filename):
 def classify_section(title):
     value = title.lower()
     rules = [
-        (("prayer", "salat", "salah", "wudu", "ablution", "purification", "tayammum", "ghusl", "mosque", "adhan", "adhaan", "prostration", "witr", "tahajjud"), "salah"),
+        (("wudu", "ablution", "purification", "tayammum", "ghusl", "menstruation", "postnatal", "impurities", "siwak"), "purification"),
+        (("prayer", "salat", "salah", "mosque", "adhan", "adhaan", "prostration", "witr", "tahajjud", "jumu"), "salah"),
         (("fast", "sawm", "ramadan", "ramadaan", "iftar", "suhoor", "itikaf"), "fasting"),
         (("zakat", "charity", "sadaqah", "sadaqa"), "zakat"),
         (("hajj", "pilgrim", "umrah", "ihram", "tawaf", "sacrifice"), "hajj"),
