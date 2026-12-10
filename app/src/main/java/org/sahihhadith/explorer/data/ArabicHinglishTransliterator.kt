@@ -18,7 +18,7 @@ object ArabicHinglishTransliterator {
     )
 
     private const val FATHA = '\u064E'
-    private const val DAMMA = '\uُ'
+    private const val DAMMA = '\u064F'
     private const val KASRA = '\u0650'
     private const val FATHATAN = '\u064B'
     private const val DAMMATAN = '\u064C'
