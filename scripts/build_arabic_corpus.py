@@ -235,10 +235,12 @@ def convert(book_file, collection):
         return ""
 
     records = []
+    skipped_empty = 0
     for row in source.get("hadiths") or []:
         arabic = str(row.get("text") or "").strip()
         number = row.get("hadithnumber") or row.get("arabicnumber")
         if not arabic or number is None:
+            skipped_empty += 1
             continue
         ref = row.get("reference") or {}
         book_no = str(ref.get("book") or "")
@@ -288,6 +290,8 @@ def convert(book_file, collection):
         records.append(record)
     if not records:
         raise SystemExit(f"{book_file}: no usable Hadith records were imported")
+    if skipped_empty:
+        print(f"{book_file}: skipped {skipped_empty} source rows with no Arabic Hadith text or number.")
     return records
 
 def main():
