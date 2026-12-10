@@ -243,7 +243,7 @@ def convert(book_file, collection):
         if not arabic or number is None:
             skipped_empty += 1
             continue
-        if "\\uFFFD" in arabic or "\\uFFFC" in arabic:
+        if "\uFFFD" in arabic or "\uFFFC" in arabic:
             skipped_corrupt += 1
             continue
         ref = row.get("reference") or {}
