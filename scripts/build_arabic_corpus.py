@@ -69,7 +69,7 @@ def classify_subtopic(title, topic_id):
             (("tayammum",), "Tayammum"), (("footwear", "socks", "wiping over"), "Wiping over footwear"),
             (("menstruation", "postnatal"), "Menstruation and postnatal bleeding"),
             (("impurities", "cleanliness"), "Cleanliness and impurities"), (("siwak",), "Siwak"),
-            (("importance", "purification"), "Importance of purification"),
+            (("importance",), "Importance of purification"),
         ],
         "iman": [
             (("tawheed", "oneness"), "Tawheed"), (("shirk",), "Shirk and its warnings"),
@@ -116,7 +116,7 @@ def classify_subtopic(title, topic_id):
             (("interest", "riba", "usury"), "Interest (Riba)"), (("debt", "loan", "repayment"), "Debt and repayment"),
             (("contract",), "Contracts"), (("weight", "measure"), "Weights and measures"),
             (("earning", "income"), "Permissible earnings"),
-            (("transaction", "sale", "trade"), "Honesty in trade"),
+            (("honesty",), "Honesty in trade"),
             (("prohibited", "forbidden"), "Prohibited transactions"),
         ],
         "hereafter": [
