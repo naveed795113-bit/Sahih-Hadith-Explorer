@@ -59,19 +59,27 @@ def convert(book_file, collection):
     metadata = source.get("metadata") or {}
     sections = metadata.get("sections") or {}
     section_details = metadata.get("section_details") or {}
+    if not isinstance(sections, (dict, list)) or not sections:
+        raise SystemExit(f"{book_file}: upstream metadata has no usable section titles")
 
     def section_title(book_no, hadith_no):
-        key = str(book_no or "")
-        title = sections.get(key) if isinstance(sections, dict) else None
-        if title:
-            return str(title)
-        if isinstance(sections, list):
+        key = str(book_no if book_no is not None else "")
+        if isinstance(sections, dict):
+            title = sections.get(key)
+            if title is None:
+                try:
+                    title = sections.get(int(key))
+                except (TypeError, ValueError):
+                    title = None
+            if title:
+                return str(title).strip()
+        else:
             try:
                 index = int(key)
                 if 0 <= index < len(sections) and sections[index]:
-                    return str(sections[index])
+                    return str(sections[index]).strip()
                 if 1 <= index <= len(sections) and sections[index - 1]:
-                    return str(sections[index - 1])
+                    return str(sections[index - 1]).strip()
             except (TypeError, ValueError):
                 pass
         try:
@@ -81,7 +89,9 @@ def convert(book_file, collection):
                 first = detail.get("hadithnumber_first")
                 last = detail.get("hadithnumber_last")
                 if first is not None and last is not None and float(first) <= n <= float(last):
-                    return str(sections.get(str(section_id)) or sections.get(section_id) or "")
+                    title = sections.get(str(section_id)) if isinstance(sections, dict) else None
+                    if title:
+                        return str(title).strip()
         except (TypeError, ValueError, AttributeError):
             pass
         return ""
@@ -121,8 +131,15 @@ def convert(book_file, collection):
             "text_edition": "fawazahmed0/hadith-api v1 Arabic edition",
             "translations": {}
         }
-        if grades:
-            record["grading_opinions"] = grades
+        # These two source books are the canonical Sahih collections. Record
+        # the collection-level classification explicitly, not as a fabricated
+        # quote of an individual scholar's grading for this exact narration.
+        grades.append({
+            "grade": "SAHIH",
+            "scholar_or_authority": f"{collection} (collection-level classification)",
+            "explanation": "Included in this canonical Sahih collection; this records the collection's classification, not a separately quoted individual grading."
+        })
+        record["grading_opinions"] = grades
         records.append(record)
     return records
 
@@ -133,6 +150,11 @@ def main():
     ids = [r["id"] for r in records]
     if len(ids) != len(set(ids)):
         raise SystemExit("Duplicate IDs detected in upstream data; refusing to emit corpus.")
+    if not records:
+        raise SystemExit("No records were imported; refusing to emit an empty corpus.")
+    titled = sum(not r["book_name"].startswith("Book ") for r in records)
+    topical = sum(bool(r["topics"]) for r in records)
+    print(f"Validated section titles on {titled}/{len(records)} records; topic-tagged {topical}/{len(records)}.")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
