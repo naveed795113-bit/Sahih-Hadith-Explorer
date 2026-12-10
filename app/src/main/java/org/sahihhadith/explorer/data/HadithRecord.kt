@@ -59,9 +59,11 @@ data class HadithRecord(
         require(id.isNotBlank())
         require(arabicText.isNotBlank())
         require(collectionName.isNotBlank() && bookName.isNotBlank() && hadithNumber.isNotBlank())
-        require(gradingOpinions.isNotEmpty()) { "At least one attributed grading is required." }
     }
 
     /** A record matches a grade only when an attributed grading supports it. */
-    fun hasGrade(grade: HadithGrade): Boolean = gradingOpinions.any { it.grade == grade }
+    fun hasGrade(grade: HadithGrade): Boolean = when (grade) {
+        HadithGrade.UNVERIFIED -> gradingOpinions.isEmpty() || gradingOpinions.any { it.grade == HadithGrade.UNVERIFIED }
+        else -> gradingOpinions.any { it.grade == grade }
+    }
 }
