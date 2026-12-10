@@ -126,7 +126,19 @@ private fun SahihHadithApp(context: Context) {
             Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 selectedRecord != null -> HadithReaderScreen(selectedRecord!!, saved.contains(selectedRecord!!.id), text, muted, fontScale, { selectedRecord=null }, { record -> if(saved.contains(record.id)) saved.remove(record.id) else saved.add(record.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
-                selectedSubtopic != null -> HadithListScreen(selectedSubtopic!!, corpus.orEmpty().filter { it.topics.any { tag -> tag.equals(selectedTopic, true) || tag.equals(selectedSubtopic, true) } }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
+                selectedSubtopic != null -> {
+                    val requestedWords = selectedSubtopic!!.lowercase()
+                        .split(Regex("[^a-z0-9]+"))
+                        .filter { it.length > 3 && it !in setOf("with", "from", "over", "into", "that", "this", "prayer", "salah") }
+                    val matchingRecords = corpus.orEmpty().filter { record ->
+                        val inParentTopic = record.topics.any { it.equals(selectedTopic, true) }
+                        val directSubtopic = record.topics.any { it.equals(selectedSubtopic, true) }
+                        val headingMatch = listOfNotNull(record.chapterName, record.bookName)
+                            .any { heading -> requestedWords.any { heading.contains(it, ignoreCase = true) } }
+                        inParentTopic && (directSubtopic || headingMatch)
+                    }
+                    HadithListScreen(selectedSubtopic!!, matchingRecords, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
+                }
                 selectedTopic != null -> TopicDetail(selectedTopic!!, text, muted, surface, fontScale) { selectedSubtopic=it }
                 selectedGrade != null -> {
                     val grade = when(selectedGrade) { "Sahih" -> org.sahihhadith.explorer.data.HadithGrade.SAHIH; "Hasan" -> org.sahihhadith.explorer.data.HadithGrade.HASAN; "Da'if" -> org.sahihhadith.explorer.data.HadithGrade.DAIF; "Mawdu" -> org.sahihhadith.explorer.data.HadithGrade.MAWDU; else -> org.sahihhadith.explorer.data.HadithGrade.UNVERIFIED }
