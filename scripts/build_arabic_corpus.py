@@ -164,7 +164,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
-        "dataset_id": "fawazahmed0-arabic-sahihayn-v1",
+        "dataset_id": "fawazahmed0-arabic-six-books-v1",
         "records": records
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
