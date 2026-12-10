@@ -48,6 +48,98 @@ def classify_section(title):
     return None
 
 
+def classify_subtopic(title, topic_id):
+    value = title.lower()
+    maps = {
+        "salah": [
+            (("time", "times"), "Times of prayer"), (("witr", "tahajjud"), "Witr and Tahajjud"),
+            (("jumu", "friday"), "Jumu'ah prayer"), (("eid",), "Eid prayer"),
+            (("adhan", "adhaan", "iqamah"), "Adhan and Iqamah"),
+            (("congregational", "jama"), "Congregational prayer"),
+            (("imam",), "Imam and following the Imam"), (("ruku", "bowing"), "Ruku"),
+            (("sujud", "prostration"), "Sujud"), (("travel", "journey"), "Prayer during travel"),
+            (("missed", "make up"), "Missed prayers"), (("voluntary", "sunnah"), "Sunnah and voluntary prayers"),
+            (("takbir", "recitation", "qiyam"), "Opening Takbir and recitation"),
+            (("tashahhud", "sitting"), "Tashahhud and sitting"), (("salam", "salutation"), "Salam"),
+            (("obligation",), "Obligation of Salah"), (("virtue", "reward"), "Virtues and rewards"),
+        ],
+        "purification": [
+            (("wudu", "ablution"), "Wudu"), (("ghusl", "bathing"), "Ghusl"),
+            (("tayammum",), "Tayammum"), (("footwear", "socks", "wiping over"), "Wiping over footwear"),
+            (("menstruation", "postnatal"), "Menstruation and postnatal bleeding"),
+            (("impurities", "cleanliness"), "Cleanliness and impurities"), (("siwak",), "Siwak"),
+            (("importance", "purification"), "Importance of purification"),
+        ],
+        "iman": [
+            (("tawheed", "oneness"), "Tawheed"), (("shirk",), "Shirk and its warnings"),
+            (("angel",), "Angels"), (("qadr", "destiny"), "Qadr"),
+            (("judgement", "judgment", "resurrection"), "Day of Judgement"),
+            (("prophet", "messenger"), "Prophets"), (("revealed book", "scripture"), "Revealed books"),
+            (("pillar",), "Pillars of Islam"),
+        ],
+        "quran": [
+            (("recitation", "reading"), "Recitation"), (("memor",), "Memorisation"),
+            (("learn", "teach"), "Learning and teaching"), (("virtue",), "Virtues of the Quran"),
+            (("tafsir", "reflection"), "Tafsir and reflection"),
+        ],
+        "fasting": [
+            (("ramadan", "ramadaan"), "Obligation of fasting"), (("moon", "sighting"), "Moon sighting"),
+            (("suhoor", "pre-dawn", "intention"), "Intention and suhoor"), (("iftar",), "Iftar"),
+            (("invalidate", "break fast"), "Things that invalidate fasting"),
+            (("laylat", "qadr"), "Laylat al-Qadr"), (("itikaf", "i'tikaf"), "I'tikaf"),
+            (("voluntary",), "Voluntary fasts"),
+        ],
+        "zakat": [
+            (("nisab", "wealth"), "Nisab and eligible wealth"), (("recipient", "poor", "needy"), "Recipients of Zakat"),
+            (("sadaqah", "charity"), "Sadaqah"), (("endowment", "waqf"), "Endowments and ongoing charity"),
+            (("obligation", "zakat"), "Obligation of Zakat"),
+        ],
+        "hajj": [
+            (("ihram",), "Ihram"), (("talbiyah",), "Talbiyah"), (("tawaf",), "Tawaf"),
+            (("sa'i", "sai"), "Sa'i"), (("arafah",), "Arafah"), (("muzdalifah", "mina"), "Muzdalifah and Mina"),
+            (("sacrifice", "udhiyah"), "Sacrifice"), (("umrah",), "Umrah"),
+            (("obligation", "pilgrimage"), "Obligation of Hajj"),
+        ],
+        "dua": [
+            (("etiquette",), "Etiquette of dua"), (("accepted", "acceptance"), "Times when dua is accepted"),
+            (("morning", "evening"), "Morning and evening adhkar"),
+            (("tasbih", "tahmid", "remembrance"), "Tasbih and tahmid"),
+            (("forgiveness", "seeking pardon"), "Seeking forgiveness"), (("ruqyah",), "Ruqyah"),
+        ],
+        "family": [
+            (("marriage", "nikah", "wedlock"), "Marriage"), (("spousal", "wife", "husband"), "Spousal rights"),
+            (("divorce",), "Divorce"), (("children", "child", "upbringing"), "Children and upbringing"),
+            (("parent",), "Parents' rights"), (("family ties", "kinship"), "Family ties"), (("orphan",), "Orphans"),
+        ],
+        "trade": [
+            (("interest", "riba", "usury"), "Interest (Riba)"), (("debt", "loan", "repayment"), "Debt and repayment"),
+            (("contract",), "Contracts"), (("weight", "measure"), "Weights and measures"),
+            (("earning", "income"), "Permissible earnings"),
+            (("transaction", "sale", "trade"), "Honesty in trade"),
+            (("prohibited", "forbidden"), "Prohibited transactions"),
+        ],
+        "hereafter": [
+            (("funeral", "burial"), "Funerals"), (("grave", "barzakh"), "Grave and Barzakh"),
+            (("resurrection", "rising"), "Resurrection"),
+            (("account", "judgement", "judgment"), "Accountability"),
+            (("paradise", "jannah"), "Paradise"), (("hell", "jahannam"), "Hellfire"),
+            (("death", "dying"), "Remembrance of death"),
+        ],
+        "character": [
+            (("truth", "honesty"), "Truthfulness"), (("trust",), "Trustworthiness"),
+            (("patience",), "Patience"), (("gratitude",), "Gratitude"), (("humility",), "Humility"),
+            (("mercy", "compassion"), "Mercy"), (("neighbour", "neighbor"), "Neighbours"),
+            (("parent",), "Parents"), (("kinship", "relatives"), "Maintaining family ties"),
+            (("backbiting", "slander"), "Backbiting and slander"),
+            (("anger", "forgiveness"), "Anger and forgiveness"),
+        ],
+    }
+    for keywords, subtopic in maps.get(topic_id, []):
+        if any(word in value for word in keywords):
+            return subtopic
+    return None
+
+
 def normalize_grade(value):
     raw = str(value or "").strip().lower().replace("’", "'")
     compact = raw.replace("-", " ").replace("_", " ")
@@ -132,6 +224,8 @@ def convert(book_file, collection):
                 "explanation": f"Source grade wording: {source_grade}"
             })
         section_topic = classify_section(book_name)
+        section_subtopic = classify_subtopic(book_name, section_topic)
+        topic_tags = [tag for tag in (section_topic, section_subtopic) if tag]
         record = {
             "id": f"{collection.lower().replace(' ', '-')}-{number}",
             "arabic_text": arabic,
@@ -139,7 +233,7 @@ def convert(book_file, collection):
             "book_name": book_name,
             "hadith_number": str(number),
             "chapter_name": book_name,
-            "topics": [section_topic] if section_topic else [],
+            "topics": topic_tags,
             "source_attribution": "Arabic text: fawazahmed0/hadith-api, Unlicense (public-domain source text); source edition fetched from the project's v1 Arabic edition.",
             "source_url": f"https://github.com/fawazahmed0/hadith-api",
             "text_edition": "fawazahmed0/hadith-api v1 Arabic edition",
