@@ -50,6 +50,7 @@ private fun SahihHadithApp(context: Context) {
     var selectedSubtopic by remember { mutableStateOf<String?>(null) }
     var selectedGrade by remember { mutableStateOf<String?>(null) }
     var selectedCollection by remember { mutableStateOf<String?>(null) }
+    var selectedRecord by remember { mutableStateOf<org.sahihhadith.explorer.data.HadithRecord?>(null) }
     val corpus by produceState<List<org.sahihhadith.explorer.data.HadithRecord>?>(null, context) {
         value = withContext(Dispatchers.IO) {
             runCatching {
@@ -86,15 +87,19 @@ private fun SahihHadithApp(context: Context) {
             }
         ) { padding ->
             when {
-                selectedSubtopic != null -> DetailPlaceholder(selectedSubtopic!!, "Topic: ${selectedTopic ?: ""}", saved, text, muted, surface, fontScale) { selectedSubtopic=null }
+                selectedRecord != null -> HadithReaderScreen(selectedRecord!!, saved.contains(selectedRecord!!.id), text, muted, fontScale, { selectedRecord=null }, { record -> if(saved.contains(record.id)) saved.remove(record.id) else saved.add(record.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
+                selectedSubtopic != null -> HadithListScreen(selectedSubtopic!!, corpus.orEmpty().filter { it.topics.any { tag -> tag.equals(selectedTopic, true) || tag.equals(selectedSubtopic, true) } }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
                 selectedTopic != null -> TopicDetail(selectedTopic!!, text, muted, surface, fontScale) { selectedSubtopic=it }
-                selectedGrade != null -> EmptyResults("${selectedGrade} narrations", "No verified records are imported for this grading yet.", text, muted)
-                selectedCollection != null -> EmptyResults(selectedCollection!!, "Collection catalogue is prepared. Verified edition data has not yet been imported.", text, muted)
+                selectedGrade != null -> {
+                    val grade = when(selectedGrade) { "Sahih" -> org.sahihhadith.explorer.data.HadithGrade.SAHIH; "Hasan" -> org.sahihhadith.explorer.data.HadithGrade.HASAN; "Da'if" -> org.sahihhadith.explorer.data.HadithGrade.DAIF; else -> org.sahihhadith.explorer.data.HadithGrade.MAWDU }
+                    HadithListScreen("$selectedGrade narrations", corpus.orEmpty().filter { it.hasGrade(grade) }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedGrade=null })
+                }
+                selectedCollection != null -> HadithListScreen(selectedCollection!!, corpus.orEmpty().filter { it.collectionName.equals(selectedCollection, true) }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedCollection=null })
                 else -> when(tab) {
                     "Topics" -> TopicScreen(text, muted, surface) { selectedTopic=it }
-                    "Search" -> SearchScreen(query, {query=it}, text, muted, surface, corpus.orEmpty())
-                    "Quran" -> QuranScreen(text, muted, surface)
-                    "Saved" -> SavedScreen(saved, text, muted, surface) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
+                    "Search" -> SearchScreen(query, {query=it}, text, muted, surface, corpus.orEmpty()) { selectedRecord=it }
+                    "Quran" -> QuranScreen(text, muted, surface, corpus.orEmpty())
+                    "Saved" -> HadithListScreen("Saved narrations", corpus.orEmpty().filter { saved.contains(it.id) }, text, muted, surface, fontScale, { selectedRecord=it }, { saved.remove(it.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
@@ -200,6 +205,49 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                     Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:Color, muted:Color, surface:Color, onClick:()->Unit) {
+    Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(record.arabicText, color=text, fontSize=21.sp)
+            Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
+            Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+            Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
+        }
+    }
+}
+
+@Composable
+private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer.data.HadithRecord>, text:Color, muted:Color, surface:Color, fontScale:Float, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit, onBack:()->Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
+        item { Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=12.dp)); Text(title, color=text, fontSize=(24*fontScale).sp, fontWeight=FontWeight.Bold); Text("${records.size} imported records", color=muted) }
+        if(records.isEmpty()) item { Text("No verified narrations are currently loaded. Hadith text, grades and Hinglish meanings are never guessed.", color=muted, modifier=Modifier.padding(top=14.dp)) }
+        items(records, key={it.id}) { record -> HadithCard(record,text,muted,surface){onOpen(record)} }
+    }
+}
+
+@Composable
+private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord, isSaved:Boolean, text:Color, muted:Color, fontScale:Float, onBack:()->Unit, onSave:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
+    val reader = record.readerText()
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
+        item {
+            Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=14.dp))
+            Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=12.sp)
+            Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
+            Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
+            reader.hinglishMeaning?.let { Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(18*fontScale).sp,modifier=Modifier.padding(top=7.dp)) }
+            reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION / PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)) }
+            reader.urduMeaning?.let { Text("URDU MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
+            reader.englishMeaning?.let { Text("ENGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
+            Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
+            record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
+            Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
+            Text(record.sourceAttribution ?: "Source attribution not supplied",color=muted,modifier=Modifier.padding(top=6.dp))
+            Button(onClick={onSave(record)},modifier=Modifier.fillMaxWidth().padding(top=20.dp)) { Text(if(isSaved) "Remove bookmark" else "Save narration") }
         }
     }
 }
