@@ -214,7 +214,7 @@ private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: In
 private fun TopicScreen(text:Color, muted:Color, surface:Color, onSelect:(String)->Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item { Text("Explore by topic", color=text, fontSize=24.sp, fontWeight=FontWeight.Bold); Text("Each topic groups narrations from all supported collections.", color=muted, modifier=Modifier.padding(bottom=12.dp)) }
-        items(TopicCatalog.topics) { topic -> ListRow(topic.title, topic.subtitle + " • ${topic.subtopics.size} subtopics", text, muted, surface) { onSelect(topic.id) } }
+        items(TopicCatalog.topics) { topic -> ListRow(topic.title, topic.subtitle + " • subject subtopics and source chapters", text, muted, surface) { onSelect(topic.id) } }
     }
 }
 
