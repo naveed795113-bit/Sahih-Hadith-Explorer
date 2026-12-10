@@ -1,7 +1,11 @@
 package org.sahihhadith.explorer.data
 
+import android.util.JsonReader
+import android.util.JsonToken
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.Reader
+import java.io.StringReader
 
 /**
  * Imports the app's versioned, provenance-preserving corpus format.
@@ -18,28 +22,57 @@ object HadithCorpusImporter {
         val datasetId: String
     )
 
-    fun parse(json: String): ImportResult {
-        val root = JSONObject(json)
-        require(root.optInt("schema_version") == 1) { "Unsupported corpus schema_version." }
-        val datasetId = root.optString("dataset_id").trim()
-        require(datasetId.isNotEmpty()) { "dataset_id is required." }
-        val input = root.optJSONArray("records")
-            ?: throw IllegalArgumentException("records array is required.")
+    fun parse(json: String): ImportResult = parse(StringReader(json))
+
+    /**
+     * Streaming overload used for the bundled six-book corpus. It parses one
+     * record at a time instead of holding the entire 60+ MB JSON document and
+     * a second full JSONObject tree in memory.
+     */
+    fun parse(source: Reader): ImportResult {
+        var schemaVersion = -1
+        var datasetId = ""
+        var recordsFound = false
         val accepted = mutableListOf<HadithRecord>()
         val rejected = mutableListOf<String>()
 
-        for (index in 0 until input.length()) {
-            val item = input.optJSONObject(index)
-            if (item == null) {
-                rejected += "records[$index]: not an object"
-                continue
+        JsonReader(source).use { input ->
+            input.beginObject()
+            while (input.hasNext()) {
+                when (input.nextName()) {
+                    "schema_version" -> schemaVersion = input.nextInt()
+                    "dataset_id" -> datasetId = input.nextString().trim()
+                    "records" -> {
+                        recordsFound = true
+                        require(input.peek() == JsonToken.BEGIN_ARRAY) { "records must be an array." }
+                        input.beginArray()
+                        var index = 0
+                        while (input.hasNext()) {
+                            val value = readJsonValue(input)
+                            val item = value as? JSONObject
+                            if (item == null) {
+                                rejected += "records[$index]: not an object"
+                            } else {
+                                try {
+                                    accepted += parseRecord(item)
+                                } catch (error: Exception) {
+                                    rejected += "records[$index] (${item.optString("id", "unknown")}): ${error.message ?: "invalid record"}"
+                                }
+                            }
+                            index++
+                        }
+                        input.endArray()
+                    }
+                    else -> input.skipValue()
+                }
             }
-            try {
-                accepted += parseRecord(item)
-            } catch (error: Exception) {
-                rejected += "records[$index] (${item.optString("id", "unknown")}): ${error.message ?: "invalid record"}"
-            }
+            input.endObject()
         }
+
+        require(schemaVersion == 1) { "Unsupported corpus schema_version." }
+        require(datasetId.isNotEmpty()) { "dataset_id is required." }
+        require(recordsFound) { "records array is required." }
+
         val unique = mutableListOf<HadithRecord>()
         val seenIds = mutableSetOf<String>()
         accepted.forEach { record ->
@@ -47,6 +80,37 @@ object HadithCorpusImporter {
             else rejected += "duplicate id: " + record.id + " — duplicate record rejected"
         }
         return ImportResult(unique, rejected, datasetId)
+    }
+
+    private fun readJsonValue(input: JsonReader): Any? = when (input.peek()) {
+        JsonToken.BEGIN_OBJECT -> {
+            val value = JSONObject()
+            input.beginObject()
+            while (input.hasNext()) value.put(input.nextName(), readJsonValue(input))
+            input.endObject()
+            value
+        }
+        JsonToken.BEGIN_ARRAY -> {
+            val value = JSONArray()
+            input.beginArray()
+            while (input.hasNext()) value.put(readJsonValue(input))
+            input.endArray()
+            value
+        }
+        JsonToken.STRING -> input.nextString()
+        JsonToken.NUMBER -> {
+            val number = input.nextString()
+            number.toLongOrNull() ?: number.toDoubleOrNull() ?: number
+        }
+        JsonToken.BOOLEAN -> input.nextBoolean()
+        JsonToken.NULL -> {
+            input.nextNull()
+            JSONObject.NULL
+        }
+        else -> {
+            input.skipValue()
+            JSONObject.NULL
+        }
     }
 
     private fun parseRecord(item: JSONObject): HadithRecord {
