@@ -29,7 +29,7 @@ object ArabicHinglishTransliterator {
     fun transliterate(arabic: String): String {
         val out = StringBuilder()
         var previousBase: Char? = null
-        var previousWasLongVowel = false
+        var previousShortVowel: Char? = null
         var index = 0
         while (index < arabic.length) {
             val ch = arabic[index]
@@ -38,29 +38,41 @@ object ArabicHinglishTransliterator {
                     val base = previousBase
                     if (base != null) out.append(letters[base] ?: "")
                 }
-                ch == FATHA -> { if (!previousWasLongVowel) out.append('a') }
-                ch == DAMMA -> { if (!previousWasLongVowel) out.append('u') }
-                ch == KASRA -> { if (!previousWasLongVowel) out.append('i') }
-                ch == FATHATAN -> out.append("an")
-                ch == DAMMATAN -> out.append("un")
-                ch == KASRATAN -> out.append("in")
+                ch == FATHA -> { out.append('a'); previousShortVowel = FATHA }
+                ch == DAMMA -> { out.append('u'); previousShortVowel = DAMMA }
+                ch == KASRA -> { out.append('i'); previousShortVowel = KASRA }
+                ch == FATHATAN -> { out.append("an"); previousShortVowel = null }
+                ch == DAMMATAN -> { out.append("un"); previousShortVowel = null }
+                ch == KASRATAN -> { out.append("in"); previousShortVowel = null }
                 ch == SUKUN || ch == '\u0640' || ch in '\u0640'..'\u065F' -> Unit
-                ch == 'ا' && previousBase != null -> out.append('a')
-                ch == 'و' && previousBase != null && (index + 1 >= arabic.length || arabic[index + 1] !in '\u064B'..'\u0652') -> {
-                    out.append('u'); previousWasLongVowel = true
+                ch == 'ا' && previousBase != null -> {
+                    if (previousShortVowel == FATHA && out.isNotEmpty()) out.setLength(out.length - 1)
+                    out.append("aa")
+                    previousShortVowel = null
                 }
-                ch == 'ي' && previousBase != null && (index + 1 >= arabic.length || arabic[index + 1] !in '\u064B'..'\u0652') -> {
-                    out.append('i'); previousWasLongVowel = true
+                ch == 'و' && previousBase != null -> {
+                    if (previousShortVowel == DAMMA && out.isNotEmpty()) {
+                        out.setLength(out.length - 1)
+                        out.append("oo")
+                    } else out.append('w')
+                    previousShortVowel = null
+                }
+                ch == 'ي' && previousBase != null -> {
+                    if (previousShortVowel == KASRA && out.isNotEmpty()) {
+                        out.setLength(out.length - 1)
+                        out.append("ee")
+                    } else out.append('y')
+                    previousShortVowel = null
                 }
                 letters.containsKey(ch) -> {
                     out.append(letters.getValue(ch))
                     previousBase = ch
-                    previousWasLongVowel = false
+                    previousShortVowel = null
                 }
                 ch.isWhitespace() || ch in "،؛؟.,:()[]{}" -> {
                     out.append(ch)
                     previousBase = null
-                    previousWasLongVowel = false
+                    previousShortVowel = null
                 }
                 ch.isDigit() -> out.append(ch)
                 else -> out.append(ch)
