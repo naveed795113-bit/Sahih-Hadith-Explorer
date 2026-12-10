@@ -65,7 +65,7 @@ References:
 
 ## Hinglish requirement
 
-No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation and natural Hinglish meaning for all target narrations. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
+No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation/transliteration for all target narrations. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
 
 For that reason, this repository intentionally does not ship fabricated Hinglish, machine-generated meanings, guessed grades, or an empty file presented as a populated library. A complete corpus requires either:
 1. a complete dataset with explicit rights covering the exact text/translation editions and all required fields; or
@@ -75,9 +75,9 @@ For that reason, this repository intentionally does not ship fabricated Hinglish
 
 The app accepts schema-version-1 JSON only when each record has:
 - Arabic original and a separate Hinglish pronunciation/transliteration field;
-- a separate natural Hinglish meaning and its translator attribution;
+- an optional natural Hinglish meaning and its translator attribution when supplied; the pronunciation transliteration remains a distinct required field;
 - collection, book, and hadith number;
 - item-level source credit and a stable source URL or edition identifier where the source provides one;
 - any published grading opinions with the named scholar/authority. A record with no published grading is accepted only into the **Unverified** section; no grade is inferred.
 
-Rejected records remain excluded and reported. Duplicate IDs are rejected. Never infer Sahih solely from the collection name. The importer currently requires both Hinglish pronunciation and natural Hinglish meaning, so an Arabic/English-only source cannot be passed off as a complete Hinglish record. A corpus release should also include its source manifest, edition identifiers, license texts, revision pins, and validation report.
+Rejected records remain excluded and reported. Duplicate IDs are rejected. Never infer Sahih solely from the collection name. The importer requires a Hinglish pronunciation/transliteration field; natural Hinglish meaning is optional and, when supplied, must have its own translator attribution. Arabic/English-only records still cannot be passed off as complete Hinglish transliteration records. A corpus release should also include its source manifest, edition identifiers, license texts, revision pins, and validation report.
