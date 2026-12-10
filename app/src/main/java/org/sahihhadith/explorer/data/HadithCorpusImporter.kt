@@ -120,9 +120,12 @@ object HadithCorpusImporter {
         val sourceCredit = item.requiredString("source_attribution")
         val translationsJson = item.optJSONObject("translations")
             ?: throw IllegalArgumentException("translations object is required.")
+        val transliterationsJson = item.optJSONObject("transliterations")
+        val hinglishPronunciation = transliterationsJson?.optStringOrNull("hinglish")
+            ?: pronunciation
         val hinglishMeaning = translationsJson.optStringOrNull("hinglish")
         val hinglishCredit = translationsJson.optStringOrNull("hinglish_attribution")
-        require(hinglishMeaning == null || !hinglishMeaning.equals(pronunciation, ignoreCase = true)) {
+        require(hinglishMeaning == null || !hinglishMeaning.equals(hinglishPronunciation, ignoreCase = true)) {
             "translations.hinglish must be a natural Hinglish meaning, not a copy of Arabic pronunciation."
         }
         require(hinglishMeaning == null || hinglishCredit != null) {
@@ -146,7 +149,15 @@ object HadithCorpusImporter {
         return HadithRecord(
             id = id,
             arabicText = arabic,
-            hinglishTransliteration = pronunciation,
+            hinglishTransliteration = hinglishPronunciation,
+            transliterations = TransliterationSet(
+                urdu = transliterationsJson?.optStringOrNull("urdu"),
+                hinglish = hinglishPronunciation,
+                english = transliterationsJson?.optStringOrNull("english"),
+                urduAttribution = transliterationsJson?.optStringOrNull("urdu_attribution"),
+                hinglishAttribution = transliterationsJson?.optStringOrNull("hinglish_attribution"),
+                englishAttribution = transliterationsJson?.optStringOrNull("english_attribution")
+            ),
             translations = TranslationSet(
                 urdu = translationsJson.optStringOrNull("urdu"),
                 hinglish = hinglishMeaning,
