@@ -229,6 +229,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
             Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable { onOpen(record) }, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
+                    record.hinglishTransliteration?.let { Text("HINGLISH PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(it, color=text, modifier=Modifier.padding(top=3.dp)) }
                     Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
                     Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
                     Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
