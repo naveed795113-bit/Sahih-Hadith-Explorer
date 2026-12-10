@@ -86,6 +86,15 @@ private fun SahihHadithApp(context: Context) {
             }.onFailure { error -> corpusStatus = "Import failed: ${error.message ?: "Invalid dataset"}" }
         }
     }
+    androidx.activity.compose.BackHandler(enabled = selectedRecord != null || selectedSubtopic != null || selectedTopic != null || selectedGrade != null || selectedCollection != null) {
+        when {
+            selectedRecord != null -> selectedRecord = null
+            selectedSubtopic != null -> selectedSubtopic = null
+            selectedTopic != null -> selectedTopic = null
+            selectedGrade != null -> selectedGrade = null
+            selectedCollection != null -> selectedCollection = null
+        }
+    }
     val saved = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("saved", emptySet()) ?: emptySet()) } }
     val bg = if (dark) Color(0xFF101B18) else Paper
     val surface = if (dark) Color(0xFF1B2A25) else Color.White
@@ -213,7 +222,9 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
         if (query.isBlank()) emptyList() else records.filter { record ->
             listOfNotNull(record.arabicText, record.hinglishTransliteration, record.translations.hinglish,
                 record.translations.urdu, record.translations.english, record.collectionName,
-                record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "))
+                record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "),
+                record.gradingOpinions.joinToString(" ") { "${it.grade} ${it.scholarOrAuthority} ${it.explanation.orEmpty()}" },
+                record.quranReferences.joinToString(" ") { "${it.surahName} ${it.surahNumber}:${it.ayahStart}-${it.ayahEnd}" })
                 .any { it.contains(query.trim(), ignoreCase = true) }
         }
     }
@@ -316,17 +327,17 @@ private fun SavedScreen(saved:List<String>, text:Color, muted:Color, surface:Col
 
 @Composable
 private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, text:Color, muted:Color, corpusStatus:String, onImport:()->Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Text("Reader settings", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
-        Row(Modifier.fillMaxWidth().padding(top=18.dp),verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)){Text("Dark mode",color=text);Text("Comfortable low-light reading",color=muted,fontSize=12.sp)}; Switch(dark,onDark) }
-        Text("Reading font size", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
-        Slider(value=scale,onValueChange=onScale,valueRange=0.85f..1.5f)
-        Text("Preview size: ${(16*scale).toInt()} sp", color=muted)
-        Text("Offline-first design • No advertisements • No account required", color=muted, modifier=Modifier.padding(top=24.dp))
-        Text("HADITH DATASET", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
-        Text(corpusStatus, color=muted, modifier=Modifier.padding(top=8.dp))
-        Button(onClick=onImport, modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("Import Hadith JSON dataset") }
-        Text("Import preserves source credits and attributed grading. Invalid records are rejected; imported data stays on this device.", color=muted, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
+    LazyColumn(Modifier.fillMaxSize().padding(20.dp)) {
+        item { Text("Reader settings", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold) }
+        item { Row(Modifier.fillMaxWidth().padding(top=18.dp),verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)){Text("Dark mode",color=text);Text("Comfortable low-light reading",color=muted,fontSize=12.sp)}; Switch(dark,onDark) } }
+        item { Text("Reading font size", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp)) }
+        item { Slider(value=scale,onValueChange=onScale,valueRange=0.85f..1.5f) }
+        item { Text("Preview size: ${(16*scale).toInt()} sp", color=muted) }
+        item { Text("Offline-first design • No advertisements • No account required", color=muted, modifier=Modifier.padding(top=24.dp)) }
+        item { Text("HADITH DATASET", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp)) }
+        item { Text(corpusStatus, color=muted, modifier=Modifier.padding(top=8.dp)) }
+        item { Button(onClick=onImport, modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("Import Hadith JSON dataset") } }
+        item { Text("Import preserves source credits and attributed grading. Invalid records are rejected; imported data stays on this device.", color=muted, fontSize=12.sp, modifier=Modifier.padding(top=8.dp)) }
     }
 }
 
