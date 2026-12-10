@@ -7,8 +7,8 @@ package org.sahihhadith.explorer.data
  */
 data class HadithReaderText(
     val arabicOriginal: String,
-    val arabicPronunciationGuide: String?,
-    val pronunciationGenerated: Boolean
+    val hinglishTransliteration: String?,
+    val transliterationGenerated: Boolean
 )
 
 fun HadithRecord.readerText(): HadithReaderText = HadithReaderText(
