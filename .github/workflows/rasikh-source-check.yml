@@ -10,17 +10,23 @@ jobs:
   inspect-source:
     runs-on: ubuntu-latest
     steps:
-      - name: Check collection and Roman Urdu bulk availability
+      - name: Check collection and Roman Urdu availability
         shell: bash
         run: |
           set +e
-          for url in \
-            "https://api.rasikh.ai/v1/collections" \
-            "https://api.rasikh.ai/v1/collections/bulk" \
-            "https://api.rasikh.ai/v1/collections/bukhari/bulk?lang=roman&page=1" \
-            "https://api.rasikh.ai/v1/collections/muslim/bulk?lang=roman&page=1" \\\n            "https://api.rasikh.ai/v1/hadith/bukhari/1?lang=roman" \\\n            "https://api.rasikh.ai/v1/hadith/muslim/1?lang=roman" \\\n            "https://api.rasikh.ai/v1/search?q=prayer&type=hadith&lang=roman&limit=1"; do
+          urls=(
+            "https://api.rasikh.ai/v1/collections"
+            "https://api.rasikh.ai/v1/collections/bulk"
+            "https://api.rasikh.ai/v1/collections/bukhari/bulk?lang=roman&page=1"
+            "https://api.rasikh.ai/v1/collections/muslim/bulk?lang=roman&page=1"
+            "https://api.rasikh.ai/v1/hadith/bukhari/1?lang=roman"
+            "https://api.rasikh.ai/v1/hadith/muslim/1?lang=roman"
+            "https://api.rasikh.ai/v1/search?q=namaz&type=hadith&collection=bukhari&lang=roman&limit=3"
+            "https://api.rasikh.ai/v1/search?q=namaz&type=hadith&collection=muslim&lang=roman&limit=3"
+          )
+          for url in "\${urls[@]}"; do
             echo "===== $url ====="
             curl --location --silent --show-error --max-time 45 \
-              --write-out "\\nHTTP_STATUS:%{http_code}\\n" "$url" | head -c 7000
+              --write-out "\nHTTP_STATUS:%{http_code}\n" "$url" | head -c 7000
             echo
           done
