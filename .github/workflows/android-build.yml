@@ -9,12 +9,13 @@ on:
 
 concurrency:
   # Keep each build independent; new commits must not cancel an active APK build.
-  group: android-build-${{ github.run_id }}
+  group: android-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   android-apks:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Check out source
         uses: actions/checkout@v4
