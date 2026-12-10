@@ -269,8 +269,8 @@ def convert(book_file, collection):
             "chapter_name": book_name,
             "topics": topic_tags,
             "source_attribution": "Arabic text: fawazahmed0/hadith-api, Unlicense (public-domain source text); source edition fetched from the project's v1 Arabic edition.",
-            "source_url": f"https://github.com/fawazahmed0/hadith-api",
-            "text_edition": "fawazahmed0/hadith-api v1 Arabic edition",
+            "source_url": f"https://github.com/fawazahmed0/hadith-api/blob/1/editions/{book_file.replace('.min.json', '.json')}",
+            "text_edition": f"fawazahmed0/hadith-api v1 {book_file} Arabic edition",
             "translations": {}
         }
         # Bukhari and Muslim are canonical Sahih collections. Their
