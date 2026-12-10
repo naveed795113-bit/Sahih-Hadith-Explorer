@@ -1,7 +1,5 @@
 package org.sahihhadith.explorer
 
-import androidx.compose.ui.test.assertExists
-import androidx.compose.ui.test.fetchSemanticsNodes
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
