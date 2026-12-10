@@ -18,7 +18,7 @@ jobs:
             "https://api.rasikh.ai/v1/collections" \
             "https://api.rasikh.ai/v1/collections/bulk" \
             "https://api.rasikh.ai/v1/collections/bukhari/bulk?lang=roman&page=1" \
-            "https://api.rasikh.ai/v1/collections/muslim/bulk?lang=roman&page=1"; do
+            "https://api.rasikh.ai/v1/collections/muslim/bulk?lang=roman&page=1" \\\n            "https://api.rasikh.ai/v1/hadith/bukhari/1?lang=roman" \\\n            "https://api.rasikh.ai/v1/hadith/muslim/1?lang=roman" \\\n            "https://api.rasikh.ai/v1/search?q=prayer&type=hadith&lang=roman&limit=1"; do
             echo "===== $url ====="
             curl --location --silent --show-error --max-time 45 \
               --write-out "\\nHTTP_STATUS:%{http_code}\\n" "$url" | head -c 7000
