@@ -57,15 +57,20 @@ def inspect_apk(path):
 
     grade_counts = collections.Counter()
     topic_count = 0
+    subject_count = 0
+    other_count = 0
     for record in records:
         for required in ("arabic_text", "source_attribution", "source_url",
                          "collection_name", "book_name", "hadith_number", "arabic_number"):
             if not str(record.get(required, "")).strip():
                 raise SystemExit(f"{path.name}: {record.get('id')} missing {required}")
-        if not record.get("topics"):
-            pass
-        else:
+        tags = record.get("topics") or []
+        if tags:
             topic_count += 1
+        if any(tag != "other" for tag in tags):
+            subject_count += 1
+        if "other" in tags:
+            other_count += 1
         for opinion in record.get("grading_opinions", []):
             grade = opinion.get("grade")
             if grade not in ALLOWED_GRADES:
@@ -78,6 +83,8 @@ def inspect_apk(path):
         "file": path.name,
         "records": len(records),
         "topic_tagged": topic_count,
+        "subject_tagged": subject_count,
+        "other_chapter_tagged": other_count,
         "collections": dict(collections_counter),
         "grade_opinions": dict(grade_counts),
     }
