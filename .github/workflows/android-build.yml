@@ -28,6 +28,14 @@ jobs:
         run: python3 scripts/build_arabic_corpus.py
       - name: Build debug and installable release APKs
         run: gradle assembleDebug assembleRelease
+      - name: Verify APK signatures and bundled corpus
+        run: |
+          python3 scripts/verify_apk.py
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          "$APKSIGNER" verify --verbose app/build/outputs/apk/release/app-release.apk
       - name: Upload APK variants
         uses: actions/upload-artifact@v4
         with:
