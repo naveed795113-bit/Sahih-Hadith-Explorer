@@ -25,7 +25,7 @@ object HadithCorpusImporter {
     fun parse(json: String): ImportResult = parse(StringReader(json))
 
     /**
-     * Streaming overload used for the bundled six-book corpus. It parses one
+     * Streaming overload used for the bundled seven-collection corpus. It parses one
      * record at a time instead of holding the entire 60+ MB JSON document and
      * a second full JSONObject tree in memory.
      */
