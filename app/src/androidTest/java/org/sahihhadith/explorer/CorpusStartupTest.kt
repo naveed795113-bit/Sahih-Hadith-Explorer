@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +16,14 @@ import org.junit.runner.RunWith
 class CorpusStartupTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+
+    @Test
+    fun ArabicVowelsAndLongVowelsRenderAsHinglish() {
+        assertEquals("rasoolu", org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate("رَسُولُ"))
+        assertEquals("sallaa", org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate("صَلَّى"))
+        assertEquals("'alayhi", org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate("عَلَيْهِ"))
+    }
 
     @Test
     fun bundledOfflineCorpusLoadsAndTopicNavigationWorks() {
