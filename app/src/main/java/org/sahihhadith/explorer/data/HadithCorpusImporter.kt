@@ -51,7 +51,7 @@ object HadithCorpusImporter {
     private fun parseRecord(item: JSONObject): HadithRecord {
         val id = item.requiredString("id")
         val arabic = item.requiredString("arabic_text")
-        val pronunciation = item.requiredString("hinglish_transliteration")
+        val pronunciation = item.optStringOrNull("hinglish_transliteration")
         val sourceCredit = item.requiredString("source_attribution")
         val translationsJson = item.optJSONObject("translations")
             ?: throw IllegalArgumentException("translations object is required.")
