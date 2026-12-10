@@ -254,7 +254,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                     Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
-                    Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
+                    Text(gradeSummary(record), color=Gold, fontSize=11.sp)
                 }
             }
         }
@@ -302,7 +302,7 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             reader.englishMeaning?.let { Text("ENGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
             record.translations.englishAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
-            record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
+            if (record.gradingOpinions.isEmpty()) Text("UNVERIFIED — no grading opinion supplied by the source.",color=muted,modifier=Modifier.padding(top=5.dp)) else record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
             Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             Text(record.sourceAttribution ?: "Source attribution not supplied",color=muted,modifier=Modifier.padding(top=6.dp))
             Button(onClick={onSave(record)},modifier=Modifier.fillMaxWidth().padding(top=20.dp)) { Text(if(isSaved) "Remove bookmark" else "Save narration") }
@@ -373,3 +373,8 @@ private fun ListRow(title:String, subtitle:String, text:Color, muted:Color, surf
         }
     }
 }
+
+
+private fun gradeSummary(record: org.sahihhadith.explorer.data.HadithRecord): String =
+    if (record.gradingOpinions.isEmpty()) "UNVERIFIED — no grading opinion supplied by the source."
+    else record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }
