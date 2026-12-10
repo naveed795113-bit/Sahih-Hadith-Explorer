@@ -251,7 +251,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
             listOfNotNull(record.arabicText, record.hinglishTransliteration
                     ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText),
                 record.collectionName,
-                record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "),
+                record.bookName, record.hadithNumber, record.arabicNumber, record.chapterName, record.topics.joinToString(" "),
                 record.gradingOpinions.joinToString(" ") { "${it.grade} ${it.scholarOrAuthority} ${it.explanation.orEmpty()}" },
                 record.quranReferences.joinToString(" ") { "${it.surahName} ${it.surahNumber}:${it.ayahStart}-${it.ayahEnd}" })
                 .any { it.contains(query.trim(), ignoreCase = true) }
@@ -306,10 +306,21 @@ private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer
 private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord, isSaved:Boolean, text:Color, muted:Color, fontScale:Float, onBack:()->Unit, onSave:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
     val reader = record.readerText()
     val uriHandler = LocalUriHandler.current
+    val referenceLine = buildString {
+        append(record.collectionName)
+        append(" • ")
+        append(record.bookName)
+        append(" • #")
+        append(record.hadithNumber)
+        record.arabicNumber?.takeIf { it != record.hadithNumber }?.let {
+            append(" • Arabic #")
+            append(it)
+        }
+    }
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
         item {
             Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=14.dp))
-            Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=12.sp)
+            Text(referenceLine, color=muted, fontSize=12.sp)
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
             reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)); if (reader.pronunciationGenerated) Text("Automatically rendered from Arabic script; verify recitation with a qualified teacher.",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
