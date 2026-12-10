@@ -284,6 +284,11 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
                     Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
+            record.translations.hinglish?.takeIf { it.isNotBlank() }?.let { meaning ->
+                Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=9.dp))
+                Text(meaning, color=text, modifier=Modifier.padding(top=3.dp))
+                record.translations.hinglishAttribution?.let { Text("Meaning source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
+            }
                     Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
@@ -300,6 +305,11 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
             Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
+            record.translations.hinglish?.takeIf { it.isNotBlank() }?.let { meaning ->
+                Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=9.dp))
+                Text(meaning, color=text, modifier=Modifier.padding(top=3.dp))
+                record.translations.hinglishAttribution?.let { Text("Meaning source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
+            }
             Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
