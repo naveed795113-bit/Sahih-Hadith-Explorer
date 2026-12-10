@@ -1,19 +1,26 @@
 package org.sahihhadith.explorer.data
 
 /**
- * Reader output is deliberately transliteration-only:
- * Arabic original, Hinglish transliteration, and whether the transliteration
- * was generated from the Arabic vowel marks.
+ * Reader separates phonetic transliteration from translation/meaning.
+ * Source-provided text is never silently replaced with an invented translation.
  */
 data class HadithReaderText(
     val arabicOriginal: String,
+    val urduTransliteration: String?,
     val hinglishTransliteration: String?,
-    val transliterationGenerated: Boolean
+    val englishTransliteration: String?,
+    val hinglishTransliterationGenerated: Boolean
 )
 
-fun HadithRecord.readerText(): HadithReaderText = HadithReaderText(
-    arabicOriginal = arabicText,
-    hinglishTransliteration = hinglishTransliteration?.takeIf { it.isNotBlank() }
-        ?: ArabicHinglishTransliterator.transliterate(arabicText).takeIf { it.isNotBlank() },
-    transliterationGenerated = hinglishTransliteration.isNullOrBlank()
-)
+fun HadithRecord.readerText(): HadithReaderText {
+    val sourceHinglish = transliterations.hinglish
+        ?: hinglishTransliteration?.takeIf { it.isNotBlank() }
+    return HadithReaderText(
+        arabicOriginal = arabicText,
+        urduTransliteration = transliterations.urdu,
+        hinglishTransliteration = sourceHinglish?.takeIf { it.isNotBlank() }
+            ?: ArabicHinglishTransliterator.transliterate(arabicText).takeIf { it.isNotBlank() },
+        englishTransliteration = transliterations.english,
+        hinglishTransliterationGenerated = sourceHinglish.isNullOrBlank()
+    )
+}
