@@ -12,7 +12,7 @@ object ArabicHinglishTransliterator {
         'ب' to "b", 'ت' to "t", 'ث' to "s", 'ج' to "j", 'ح' to "h",
         'خ' to "kh", 'د' to "d", 'ذ' to "z", 'ر' to "r", 'ز' to "z",
         'س' to "s", 'ش' to "sh", 'ص' to "s", 'ض' to "z", 'ط' to "t",
-        'ظ' to "z", 'ع' to "‘", 'غ' to "gh", 'ف' to "f", 'ق' to "q",
+        'ظ' to "z", 'ع' to "'", 'غ' to "gh", 'ف' to "f", 'ق' to "q",
         'ك' to "k", 'ل' to "l", 'م' to "m", 'ن' to "n", 'ه' to "h",
         'و' to "w", 'ي' to "y", 'پ' to "p", 'چ' to "ch", 'ژ' to "zh",
         'گ' to "g"
