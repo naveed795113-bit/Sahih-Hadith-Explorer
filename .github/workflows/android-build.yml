@@ -40,6 +40,13 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose app/build/outputs/apk/debug/app-debug.apk
           "$APKSIGNER" verify --verbose app/build/outputs/apk/release/app-release.apk
+      - name: Upload APK variants
+        uses: actions/upload-artifact@v4
+        with:
+          name: sahih-hadith-explorer-apks
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
       - name: Run Android startup and topic-navigation smoke test
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -49,10 +56,3 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: gradle connectedDebugAndroidTest
-      - name: Upload APK variants
-        uses: actions/upload-artifact@v4
-        with:
-          name: sahih-hadith-explorer-apks
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
