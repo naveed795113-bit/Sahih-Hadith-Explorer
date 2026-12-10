@@ -221,13 +221,15 @@ private fun TopicScreen(text:Color, muted:Color, surface:Color, onSelect:(String
 @Composable
 private fun TopicDetail(id:String, records:List<org.sahihhadith.explorer.data.HadithRecord>, text:Color, muted:Color, surface:Color, fontScale:Float, onSubtopic:(String)->Unit) {
     val topic = TopicCatalog.topics.firstOrNull{it.id==id}
-    val sourceChapters = records.asSequence()
-        .filter { record -> record.topics.any { it.equals(id, true) } }
-        .mapNotNull { record -> record.chapterName?.takeIf { it.isNotBlank() } ?: record.bookName.takeIf { it.isNotBlank() } }
-        .distinct()
-        .sorted()
-        .toList()
-    val subtopics = ((topic?.subtopics ?: emptyList()) + sourceChapters).distinct()
+    val sourceChapters = remember(id, records) {
+        records.asSequence()
+            .filter { record -> record.topics.any { it.equals(id, true) } }
+            .mapNotNull { record -> record.chapterName?.takeIf { it.isNotBlank() } ?: record.bookName.takeIf { it.isNotBlank() } }
+            .distinct()
+            .sorted()
+            .toList()
+    }
+    val subtopics = remember(topic, sourceChapters) { ((topic?.subtopics ?: emptyList()) + sourceChapters).distinct() }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item {
             Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold)
