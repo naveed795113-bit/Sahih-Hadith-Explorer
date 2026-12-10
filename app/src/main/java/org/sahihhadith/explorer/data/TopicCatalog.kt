@@ -23,5 +23,5 @@ object TopicCatalog {
         HadithTopic("hereafter","Death and Hereafter","Death, resurrection and the afterlife", listOf("Remembrance of death","Sickness and visiting the ill","Funerals","Grave and Barzakh","Resurrection","Accountability","Paradise","Hellfire"))
     )
     val grades = listOf("Sahih","Hasan","Da'if","Mawdu","Unverified")
-    val collections = listOf("Sahih al-Bukhari","Sahih Muslim","Sunan Abi Dawud","Jami' at-Tirmidhi","Sunan an-Nasa'i","Sunan Ibn Majah","Muwatta Malik","Musnad Ahmad","Other verified collections")
+    val collections = listOf("Sahih al-Bukhari","Sahih Muslim","Sunan Abi Dawud","Jami' at-Tirmidhi","Sunan an-Nasa'i","Sunan Ibn Majah")
 }
