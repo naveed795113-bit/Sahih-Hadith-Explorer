@@ -43,9 +43,11 @@ jobs:
       - name: Run Android startup and topic-navigation smoke test
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
           script: gradle connectedDebugAndroidTest
       - name: Upload APK variants
         uses: actions/upload-artifact@v4
