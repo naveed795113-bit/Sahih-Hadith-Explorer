@@ -37,7 +37,16 @@ class LocalHadithRepository(records: List<HadithRecord> = emptyList()) : HadithR
 
     override suspend fun byTopic(topicId: String, subtopic: String?): List<HadithRecord> =
         records.filter { record ->
-            record.topics.any { it.equals(topicId, true) || it.equals(subtopic, true) }
+            val topicMatch = record.topics.any { it.equals(topicId, true) }
+            if (subtopic.isNullOrBlank()) topicMatch
+            else {
+                val requested = subtopic.lowercase().split(Regex("[^a-z0-9]+"))
+                    .filter { it.length > 2 && it !in setOf("the", "and", "for", "with", "from", "prayer", "book") }
+                val chapter = listOfNotNull(record.chapterName, record.bookName)
+                    .joinToString(" ").lowercase()
+                val chapterMatch = requested.any { chapter.contains(it) }
+                topicMatch && (chapterMatch || record.topics.any { it.equals(subtopic, true) })
+            }
         }
 
     override suspend fun byGrade(grade: HadithGrade): List<HadithRecord> =
