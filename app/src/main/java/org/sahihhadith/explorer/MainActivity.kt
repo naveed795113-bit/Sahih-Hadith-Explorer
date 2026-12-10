@@ -328,10 +328,10 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text(referenceLine, color=muted, fontSize=12.sp)
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
-            reader.arabicPronunciationGuide?.let {
+            reader.hinglishTransliteration?.let {
                 Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
                 Text(it, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
-                if (reader.pronunciationGenerated) Text("Generated from Arabic vowel marks as a Hinglish reading aid.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+                if (reader.transliterationGenerated) Text("Generated from Arabic vowel marks as a Hinglish reading aid.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
             }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             if (record.gradingOpinions.isEmpty()) {
