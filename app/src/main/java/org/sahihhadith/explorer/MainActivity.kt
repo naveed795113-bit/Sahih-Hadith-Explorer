@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.sahihhadith.explorer.data.TopicCatalog
 import org.sahihhadith.explorer.data.HadithCorpusImporter
+import org.sahihhadith.explorer.data.readerText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -180,7 +181,7 @@ private fun DetailPlaceholder(title:String, context:String, saved:MutableList<St
 }
 
 @Composable
-private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>) {
+private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
     Column(Modifier.fillMaxSize().padding(18.dp)) {
         Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
         OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
@@ -253,11 +254,24 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
 }
 
 @Composable
-private fun QuranScreen(text:Color, muted:Color, surface:Color) {
+private fun QuranScreen(text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>) {
+    val refs = records.flatMap { record -> record.quranReferences.map { record to it } }
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
-        item { Text("Quran references", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold); Text("Verified Surah and Ayah references linked to narrations.", color=muted, modifier=Modifier.padding(bottom=14.dp)) }
-        items(listOf("Surah and Ayah index","Arabic verse text","Urdu translation","Hinglish translation","English translation","Reference relationship")) { ListRow(it,"Available when verified Quran data is imported",text,muted,surface){} }
-        item { Text("Direct quotation and related thematic references will be labelled separately. No verse text is generated or guessed.", color=muted, modifier=Modifier.padding(top=12.dp)) }
+        item { Text("Quran references", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold); Text("References explicitly supplied with imported narrations.", color=muted, modifier=Modifier.padding(bottom=14.dp)) }
+        if(refs.isEmpty()) item { Text("No verified Quran references are present in the imported corpus.", color=muted) }
+        items(refs) { pair ->
+            val record = pair.first
+            val ref = pair.second
+            Card(Modifier.fillMaxWidth().padding(vertical=5.dp), colors=CardDefaults.cardColors(containerColor=surface)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("${ref.surahName} ${ref.surahNumber}:${ref.ayahStart}${if(ref.ayahEnd>ref.ayahStart) "-${ref.ayahEnd}" else ""}", color=text, fontWeight=FontWeight.Bold)
+                    Text(if(ref.relationship == org.sahihhadith.explorer.data.ReferenceRelationship.DIRECT_QUOTATION) "Direct quotation" else "Related theme", color=Gold, fontSize=12.sp)
+                    ref.arabicText?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
+                    ref.translations.hinglish?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
+                    Text("${record.collectionName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+                }
+            }
+        }
     }
 }
 
