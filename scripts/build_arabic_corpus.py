@@ -6,6 +6,7 @@ The Android reader can show a visibly labelled mechanical pronunciation aid.
 """
 import json
 import pathlib
+from collections import Counter
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -251,12 +252,16 @@ def convert(book_file, collection):
             })
         record["grading_opinions"] = grades
         records.append(record)
+    if not records:
+        raise SystemExit(f\"{book_file}: no usable Hadith records were imported\")
     return records
 
 def main():
     records = []
     for filename, collection in BOOKS:
-        records.extend(convert(filename, collection))
+        imported = convert(filename, collection)
+        print(f"Validated {len(imported)} records for {collection}.")
+        records.extend(imported)
     ids = [r["id"] for r in records]
     if len(ids) != len(set(ids)):
         raise SystemExit("Duplicate IDs detected in upstream data; refusing to emit corpus.")
@@ -265,6 +270,8 @@ def main():
     titled = sum(not r["book_name"].startswith("Book ") for r in records)
     topical = sum(bool(r["topics"]) for r in records)
     print(f"Validated section titles on {titled}/{len(records)} records; topic-tagged {topical}/{len(records)}.")
+    print("Collection counts: " + ", ".join(f"{name}={count}" for name, count in Counter(r["collection_name"] for r in records).items()))
+    print("Grade-opinion counts: " + ", ".join(f"{grade}={count}" for grade, count in Counter(op["grade"] for r in records for op in r["grading_opinions"]).items()))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "schema_version": 1,
