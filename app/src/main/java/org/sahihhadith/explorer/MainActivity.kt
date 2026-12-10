@@ -198,7 +198,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
         }
         if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the bundled verified corpus.", color=muted)
         matches.forEach { record ->
-            Card(Modifier.fillMaxWidth().padding(vertical=4.dp), colors=CardDefaults.cardColors(containerColor=surface)) {
+            Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable { onOpen(record) }, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
                     Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
