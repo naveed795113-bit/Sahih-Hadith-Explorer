@@ -30,6 +30,23 @@ Do not bundle a purportedly complete multilingual corpus until each text edition
 - The published counts show that the authored CC0 subset is not a complete translation of Bukhari or Muslim.
 - Reference: https://i-muslim.com/ur/downloads
 
+## Rasikh API — confirmed limited-use path
+
+The Rasikh API terms dated 2026-11-30 state:
+- The API is free for educational and non-commercial use.
+- A free app with no ads, subscriptions, in-app purchases or paid features qualifies as non-commercial under those terms.
+- Whole-book bulk downloads are explicitly allowed for offline apps, provided each displayed item retains its attribution/credit line and cached material is refreshed when corrections or withdrawn items are announced.
+- The terms identify the Arabic and English editions from `fawazahmed0/hadith-api` for the six books and Muwatta as public domain under the Unlicense.
+- The terms do not grant rights to other publishers' translations; the Urdu editions listed are no-modification, non-commercial texts with per-item credit requirements.
+- The documentation describes Roman Urdu as available on only some endpoints. Earlier direct endpoint checks in this project did not confirm Roman support for bulk collection downloads. Therefore, do not assume a complete bulk Roman Urdu/Hinglish edition exists.
+
+References:
+- Terms: https://rasikh.ai/en/terms?text=en
+- API documentation: https://rasikh.ai/roman/docs
+- Bulk endpoint: `GET /v1/collections/{collection}/bulk`
+
+This makes Rasikh a promising source for an attributed Arabic/English offline base, not a complete Hinglish dataset. The API terms also prohibit republishing Rasikh's text as the app's own API or download dataset. The app may display/cache the source data under the stated conditions; it must not redistribute the source corpus as a standalone dataset.
+
 ## Hinglish requirement
 
 No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation and natural Hinglish meaning for all target narrations. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
