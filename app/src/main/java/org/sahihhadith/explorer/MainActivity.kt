@@ -123,6 +123,7 @@ private fun SahihHadithApp(context: Context) {
                 }
             }
         ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 selectedRecord != null -> HadithReaderScreen(selectedRecord!!, saved.contains(selectedRecord!!.id), text, muted, fontScale, { selectedRecord=null }, { record -> if(saved.contains(record.id)) saved.remove(record.id) else saved.add(record.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
                 selectedSubtopic != null -> HadithListScreen(selectedSubtopic!!, corpus.orEmpty().filter { it.topics.any { tag -> tag.equals(selectedTopic, true) || tag.equals(selectedSubtopic, true) } }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
@@ -140,6 +141,7 @@ private fun SahihHadithApp(context: Context) {
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted, corpusStatus, { corpusPicker.launch(arrayOf("application/json", "text/json", "text/plain")) })
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
+            }
             }
         }
     }
