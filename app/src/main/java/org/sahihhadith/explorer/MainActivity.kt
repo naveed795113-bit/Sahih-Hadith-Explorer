@@ -61,10 +61,9 @@ private fun SahihHadithApp(context: Context) {
     LaunchedEffect(context) {
         corpus = withContext(Dispatchers.IO) {
             runCatching {
-                val json = context.openFileInput("hadith-corpus.json").bufferedReader().use { it.readText() }
-                HadithCorpusImporter.parse(json).records
+                context.openFileInput("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it).records }
             }.getOrElse {
-                runCatching { context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it.readText()).records } }.getOrDefault(emptyList())
+                runCatching { context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it).records } }.getOrDefault(emptyList())
             }
         }
         if (corpus.isNotEmpty()) corpusStatus = "Loaded ${corpus.size} Hadith records for offline reading."
