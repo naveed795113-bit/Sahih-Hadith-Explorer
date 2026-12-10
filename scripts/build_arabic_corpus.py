@@ -253,7 +253,7 @@ def convert(book_file, collection):
         record["grading_opinions"] = grades
         records.append(record)
     if not records:
-        raise SystemExit(f\"{book_file}: no usable Hadith records were imported\")
+        raise SystemExit(f"{book_file}: no usable Hadith records were imported")
     return records
 
 def main():
