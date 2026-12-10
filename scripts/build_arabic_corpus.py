@@ -58,7 +58,7 @@ def normalize_grade(value):
     # silently promoted to Sahih; "Sahih li-ghairihi" remains in Sahih.
     if "mawdu" in compact or "fabricat" in compact:
         return "MAWDU"
-    if any(term in compact for term in ("daif", "daeef", "da'eef", "weak", "very weak")):
+    if any(term in compact for term in ("daif", "da'if", "daeef", "da'eef", "weak", "very weak")):
         return "DAIF"
     if "hasan" in compact or "good" in compact:
         return "HASAN"
