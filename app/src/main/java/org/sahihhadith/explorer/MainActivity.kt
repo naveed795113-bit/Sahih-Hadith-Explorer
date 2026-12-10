@@ -22,6 +22,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.sahihhadith.explorer.data.TopicCatalog
+import org.sahihhadith.explorer.data.HadithCorpusImporter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val Forest = Color(0xFF123C32)
 private val Gold = Color(0xFFC5A45D)
@@ -47,6 +50,13 @@ private fun SahihHadithApp(context: Context) {
     var selectedSubtopic by remember { mutableStateOf<String?>(null) }
     var selectedGrade by remember { mutableStateOf<String?>(null) }
     var selectedCollection by remember { mutableStateOf<String?>(null) }
+    val corpus by produceState<List<org.sahihhadith.explorer.data.HadithRecord>?>(null, context) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it.readText()).records }
+            }.getOrDefault(emptyList())
+        }
+    }
     val saved = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("saved", emptySet()) ?: emptySet()) } }
     val bg = if (dark) Color(0xFF101B18) else Paper
     val surface = if (dark) Color(0xFF1B2A25) else Color.White
@@ -203,7 +213,7 @@ private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, on
         Slider(value=scale,onValueChange=onScale,valueRange=0.85f..1.5f)
         Text("Preview size: ${(16*scale).toInt()} sp", color=muted)
         Text("Offline-first design • No advertisements • No account required", color=muted, modifier=Modifier.padding(top=24.dp))
-        Text("Corpus status: awaiting licensed and verified source data.", color=muted, modifier=Modifier.padding(top=8.dp))
+        Text("Corpus loader is ready; only records in a verified, licensed bundled dataset will be displayed.", color=muted, modifier=Modifier.padding(top=8.dp))
     }
 }
 
