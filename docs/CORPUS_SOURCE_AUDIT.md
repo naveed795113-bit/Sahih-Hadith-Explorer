@@ -38,7 +38,7 @@ The Rasikh API terms dated 2026-11-30 state:
 - Whole-book bulk downloads are explicitly allowed for offline apps, provided each displayed item retains its attribution/credit line and cached material is refreshed when corrections or withdrawn items are announced.
 - The terms identify the Arabic and English editions from `fawazahmed0/hadith-api` for the six books and Muwatta as public domain under the Unlicense.
 - The terms do not grant rights to other publishers' translations; the Urdu editions listed are no-modification, non-commercial texts with per-item credit requirements.
-- The documentation describes `roman` as available on only some endpoints, not as a complete language edition for every collection. The published collection/source catalogue lists Arabic, Urdu and English for Hadith books; it does not identify a complete Roman-Urdu Hadith translation edition. Earlier direct endpoint checks in this project also did not confirm Roman support for bulk collection downloads. The Roman-Urdu interface and search support described by Rasikh are not evidence that the underlying Hadith texts have a complete Roman-Urdu translation. Therefore, do not assume a complete bulk Roman Urdu/Hinglish edition exists. The current source list explicitly identifies Arabic and English for the six books and Muwatta as Unlicense/public-domain material; other books have their own source and attribution conditions.
+- The API documentation says `lang=roman` is supported only on some endpoints, and separately documents bulk downloads with a `lang` parameter. It does not enumerate a complete Roman-Urdu bulk edition across every Hadith collection. A Roman-Urdu interface and Roman-Urdu search support are not evidence that every source narration has a complete Roman-Urdu translation or Arabic pronunciation transliteration. Therefore, test each collection/language combination and inspect the actual returned fields before claiming coverage; do not assume complete Roman Urdu/Hinglish coverage. The current source list explicitly identifies Arabic and English for the six books and Muwatta as Unlicense/public-domain material; other books have their own source and attribution conditions.
 
 References:
 - Terms: https://rasikh.ai/en/terms?text=en
@@ -65,7 +65,7 @@ References:
 
 ## Hinglish requirement
 
-No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation and natural Hinglish meaning for all target narrations. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
+No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation and natural Hinglish meaning for all target narrations. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
 
 For that reason, this repository intentionally does not ship fabricated Hinglish, machine-generated meanings, guessed grades, or an empty file presented as a populated library. A complete corpus requires either:
 1. a complete dataset with explicit rights covering the exact text/translation editions and all required fields; or
@@ -74,9 +74,10 @@ For that reason, this repository intentionally does not ship fabricated Hinglish
 ## App import contract
 
 The app accepts schema-version-1 JSON only when each record has:
-- Arabic original and Hinglish pronunciation;
-- a separate natural Hinglish meaning and its attribution;
+- Arabic original and a separate Hinglish pronunciation/transliteration field;
+- a separate natural Hinglish meaning and its translator attribution;
 - collection, book, and hadith number;
-- source credit and at least one attributed grading opinion.
+- item-level source credit and a stable source URL or edition identifier where the source provides one;
+- any published grading opinions with the named scholar/authority. A record with no published grading is accepted only into the **Unverified** section; no grade is inferred.
 
-Rejected records remain excluded. Never infer Sahih solely from the collection name. A corpus release should also include its source manifest, edition identifiers, license texts, revision pins, and validation report.
+Rejected records remain excluded and reported. Duplicate IDs are rejected. Never infer Sahih solely from the collection name. The importer currently requires both Hinglish pronunciation and natural Hinglish meaning, so an Arabic/English-only source cannot be passed off as a complete Hinglish record. A corpus release should also include its source manifest, edition identifiers, license texts, revision pins, and validation report.
