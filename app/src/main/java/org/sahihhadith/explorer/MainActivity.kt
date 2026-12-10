@@ -299,12 +299,8 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
     Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface)) {
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
-            Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-            record.translations.hinglish?.takeIf { it.isNotBlank() }?.let { meaning ->
-                Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=9.dp))
-                Text(meaning, color=text, modifier=Modifier.padding(top=3.dp))
-                record.translations.hinglishAttribution?.let { Text("Meaning source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
-            }
+            Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp))
+            Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
             Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
@@ -325,17 +321,7 @@ private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer
 private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord, isSaved:Boolean, text:Color, muted:Color, fontScale:Float, onBack:()->Unit, onSave:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
     val reader = record.readerText()
     val uriHandler = LocalUriHandler.current
-    val referenceLine = buildString {
-        append(record.collectionName)
-        append(" • ")
-        append(record.bookName)
-        append(" • #")
-        append(record.hadithNumber)
-        record.arabicNumber?.takeIf { it != record.hadithNumber }?.let {
-            append(" • Arabic #")
-            append(it)
-        }
-    }
+    val referenceLine = referencePreview(record)
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
         item {
             Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=14.dp))
@@ -345,16 +331,7 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             reader.arabicPronunciationGuide?.let {
                 Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
                 Text(it, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
-                if (reader.pronunciationGenerated) Text("Automatic reading aid — not a verified scholarly transliteration. Confirm pronunciation with a qualified teacher.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
-            }
-            Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
-            if (reader.hinglishMeaning != null) {
-                Text(reader.hinglishMeaning, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
-                record.translations.hinglishAttribution?.let { attribution ->
-                    Text("Meaning source: $attribution", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
-                }
-            } else {
-                Text("Verified Hinglish meaning is not available for this narration yet. No meaning has been invented or substituted.", color=muted, fontSize=13.sp, modifier=Modifier.padding(top=7.dp))
+                if (reader.pronunciationGenerated) Text("Generated from Arabic vowel marks as a Hinglish reading aid.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
             }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             if (record.gradingOpinions.isEmpty()) {
