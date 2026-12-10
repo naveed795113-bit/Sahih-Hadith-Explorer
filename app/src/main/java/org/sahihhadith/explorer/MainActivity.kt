@@ -296,7 +296,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
     Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface)) {
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
-            Text(if (record.hinglishTransliteration.isNullOrBlank()) "AUTO-GENERATED HINGLISH PRONUNCIATION" else "HINGLISH PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
+            Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
             Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
