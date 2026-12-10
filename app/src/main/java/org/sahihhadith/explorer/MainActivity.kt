@@ -233,7 +233,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
             Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
             OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
             Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
-            Text("Arabic original • Hinglish pronunciation • Hinglish meaning • Urdu • English • collection • Hadith number • topic", color=muted, fontSize=12.sp)
+            Text("Arabic original • Hinglish pronunciation • Hinglish meaning • Urdu • English • collection • book • Hadith number • chapter • topics • grading authorities • Quran references", color=muted, fontSize=12.sp)
             if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the imported verified corpus.", color=muted, modifier=Modifier.padding(top=12.dp))
         }
         items(matches, key={it.id}) { record ->
