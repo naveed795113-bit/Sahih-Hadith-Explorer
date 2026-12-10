@@ -284,7 +284,7 @@ def convert(book_file, collection):
         # collection-level status is recorded separately from item-level
         # scholar gradings. For the four Sunan collections and Muwatta Malik, retain only
         # explicit upstream grading observations; never infer a grade.
-        if collection in ("Sahih al-Bukhari", "Sahih Muslim"):
+        if collection in ("Sahih al-Bukhari", "Sahih Muslim") and not book_name.strip().lower().startswith("introduction"):
             grades.append({
                 "grade": "SAHIH",
                 "scholar_or_authority": f"{collection} (collection-level classification)",
