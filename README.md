@@ -1,6 +1,6 @@
 # Sahih Hadith Explorer
 
-Native Android Hadith research app (version 1.1.0) built with Kotlin and Jetpack Compose. The reader prioritizes Arabic original and Hinglish transliteration, with source citations and attributed scholarly grading.
+Native Android Hadith research app (version 1.1.0) built with Kotlin and Jetpack Compose. The reader displays the Arabic original and Hinglish transliteration only, with source citations and attributed scholarly grading; no natural-language meaning is displayed.
 
 ## Current application foundation
 - Topic catalogue with Salah and other major subjects and subtopics.
