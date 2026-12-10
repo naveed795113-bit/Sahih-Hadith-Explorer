@@ -28,6 +28,9 @@ Every record and translation must retain its own source/credit line. Grade opini
 - https://rasikh.ai/en/about
 - https://rasikh.ai/roman/terms?text=en
 
+## Corpus source audit
+See [docs/CORPUS_SOURCE_AUDIT.md](docs/CORPUS_SOURCE_AUDIT.md) for the source-by-source licensing and Hinglish coverage assessment. The current research did not identify a complete redistribution-cleared Hinglish corpus, so the repository does not pretend the library is populated.
+
 ## Build
 GitHub Actions runs the Android debug build with Java 17. Open the repository in Android Studio to build and run on a device.
 
