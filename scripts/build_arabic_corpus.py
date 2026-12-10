@@ -36,7 +36,7 @@ def classify_section(title):
         (("zakat", "charity", "sadaqah", "sadaqa"), "zakat"),
         (("hajj", "pilgrim", "umrah", "ihram", "tawaf", "sacrifice"), "hajj"),
         (("faith", "belief", "iman", "tawheed", "oneness", "angels", "destiny", "qadar"), "iman"),
-        (("qur", "quran", "recitation", "reading", "revelation"), "quran"),
+        (("qur", "quran", "recitation", "tajweed", "memorisation"), "quran"),
         (("invocation", "supplication", "remembrance", "dhikr", "dua", "forgiveness"), "dua"),
         (("marriage", "nikah", "wedlock", "divorce", "family", "children", "suckling"), "family"),
         (("sales", "trade", "transaction", "business", "loan", "debt", "interest", "riba", "hiring", "wages"), "trade"),
