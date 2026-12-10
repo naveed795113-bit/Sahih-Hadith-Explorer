@@ -137,7 +137,7 @@ private fun SahihHadithApp(context: Context) {
                 selectedSubtopic != null -> {
                     val requestedWords = selectedSubtopic!!.lowercase()
                         .split(Regex("[^a-z0-9]+"))
-                        .filter { it.length > 3 && it !in setOf("with", "from", "over", "into", "that", "this", "prayer", "salah") }
+                        .filter { it.length > 3 && it !in setOf("with", "from", "over", "into", "that", "this", "prayer", "salah", "salat", "kitab", "book", "hadith", "chapter") }
                     val matchingRecords = corpus.orEmpty().filter { record ->
                         val inParentTopic = record.topics.any { it.equals(selectedTopic, true) }
                         val directSubtopic = record.topics.any { it.equals(selectedSubtopic, true) }
