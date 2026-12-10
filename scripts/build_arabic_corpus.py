@@ -14,6 +14,10 @@ BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions"
 BOOKS = [
     ("ara-bukhari.min.json", "Sahih al-Bukhari"),
     ("ara-muslim.min.json", "Sahih Muslim"),
+    ("ara-abudawud.min.json", "Sunan Abi Dawud"),
+    ("ara-tirmidhi.min.json", "Jami' at-Tirmidhi"),
+    ("ara-nasai.min.json", "Sunan an-Nasa'i"),
+    ("ara-ibnmajah.min.json", "Sunan Ibn Majah"),
 ]
 
 def fetch(filename):
@@ -131,14 +135,16 @@ def convert(book_file, collection):
             "text_edition": "fawazahmed0/hadith-api v1 Arabic edition",
             "translations": {}
         }
-        # These two source books are the canonical Sahih collections. Record
-        # the collection-level classification explicitly, not as a fabricated
-        # quote of an individual scholar's grading for this exact narration.
-        grades.append({
-            "grade": "SAHIH",
-            "scholar_or_authority": f"{collection} (collection-level classification)",
-            "explanation": "Included in this canonical Sahih collection; this records the collection's classification, not a separately quoted individual grading."
-        })
+        # Bukhari and Muslim are canonical Sahih collections. Their
+        # collection-level status is recorded separately from item-level
+        # scholar gradings. For the four Sunan collections, retain only
+        # explicit upstream grading observations; never infer a grade.
+        if collection in ("Sahih al-Bukhari", "Sahih Muslim"):
+            grades.append({
+                "grade": "SAHIH",
+                "scholar_or_authority": f"{collection} (collection-level classification)",
+                "explanation": "Included in this canonical Sahih collection; this records the collection's classification, not a separately quoted individual grading."
+            })
         record["grading_opinions"] = grades
         records.append(record)
     return records
