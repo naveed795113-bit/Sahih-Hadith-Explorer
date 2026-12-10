@@ -49,7 +49,7 @@ This makes Rasikh a promising source for an attributed Arabic/English offline ba
 
 ## Jami'ul Ilm — strongest Roman-Urdu candidate, permission still unconfirmed
 
-The current Jami'ul Ilm Hadith site advertises six parallel editions for the major collections: Arabic, Urdu, Aasan Hindi, Formal Hindi, Latin/Roman Urdu, and English. Its Bukhari reader exposes a Roman-Urdu text for Bukhari #1 and names Maulana Muhammad Dawood Raaz as translator. Its API page advertises 22 collections and 112 editions, and shows JSON endpoints such as `/api/hadith-api/editions/ara-bukhari/1.json`. The Roman-Urdu text is a natural Roman-Urdu rendering of the narration/translation, not an Arabic-letter pronunciation guide; it may be the closest existing source for the app's Roman-Urdu/Hinglish reader field.
+The current Jami'ul Ilm Hadith site advertises six parallel editions for the major collections: Arabic, Urdu, Aasan Hindi, Formal Hindi, Latin/Roman Urdu, and English. Its Bukhari reader exposes a Roman-Urdu text for Bukhari #1 and names Maulana Muhammad Dawood Raaz as translator. Its API page advertises 22 collections and 112 editions, and shows JSON endpoints such as `/api/hadith-api/editions/ara-bukhari/1.json`. The site's `Latin / Roman Urdu` edition is a Roman-script language edition, not evidence of a word-by-word phonetic pronunciation guide for the Arabic matn. It therefore cannot automatically fill the app's `hinglish_transliteration` field, which is specifically for reading the Arabic aloud in Roman Hinglish. It may be useful as a separate meaning/translation field only if its rights and translator provenance are cleared.
 
 Important limitations:
 - The public pages call the API free/open, but the pages reviewed do not state a clear licence granting redistribution or offline bundling of the Roman-Urdu text and its underlying translation editions.
@@ -65,7 +65,7 @@ References:
 
 ## Hinglish requirement
 
-No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation/transliteration for all target narrations. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
+No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Arabic-to-Roman-Hinglish pronunciation guide for all target narrations. A Roman Urdu translation is not interchangeable with phonetic transliteration of the Arabic matn. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
 
 For that reason, this repository intentionally does not ship fabricated Hinglish, machine-generated meanings, guessed grades, or an empty file presented as a populated library. A complete corpus requires either:
 1. a complete dataset with explicit rights covering the exact text/translation editions and all required fields; or
