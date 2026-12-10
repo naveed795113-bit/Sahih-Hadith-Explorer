@@ -283,7 +283,8 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
             Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable { onOpen(record) }, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
-                    Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
+                    Text("SOURCE-PROVIDED HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp))
+            Text(record.transliterations.hinglish ?: record.hinglishTransliteration ?: "Verified Hinglish transliteration unavailable", color=text, modifier=Modifier.padding(top=3.dp))
                     Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
@@ -299,8 +300,8 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
     Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface)) {
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
-            Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp))
-            Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
+            Text("SOURCE-PROVIDED HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp))
+            Text(record.transliterations.hinglish ?: record.hinglishTransliteration ?: "Verified Hinglish transliteration unavailable", color=text, modifier=Modifier.padding(top=3.dp))
             Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
