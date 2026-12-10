@@ -67,10 +67,21 @@ data class HadithRecord(
         (collectionName.equals("Sahih al-Bukhari", true) || collectionName.equals("Sahih Muslim", true)) &&
             !bookName.equals("Introduction", true) && gradingOpinions.isEmpty()
 
-    fun hasGrade(grade: HadithGrade): Boolean = when (grade) {
-        HadithGrade.SAHIH -> gradingOpinions.any { it.grade == HadithGrade.SAHIH } || isSahihCollectionEntry()
-        HadithGrade.UNVERIFIED -> (gradingOpinions.isEmpty() && !isSahihCollectionEntry()) ||
-            gradingOpinions.any { it.grade == HadithGrade.UNVERIFIED }
-        else -> gradingOpinions.any { it.grade == grade }
+    fun hasGrade(grade: HadithGrade): Boolean {
+        // The introductory material in the two Sahih collections is not part
+        // of the Prophetic Hadith corpus and must never enter the Sahih list.
+        val canonicalIntroduction =
+            (collectionName.equals("Sahih al-Bukhari", true) ||
+                collectionName.equals("Sahih Muslim", true)) &&
+                bookName.equals("Introduction", true)
+        if (canonicalIntroduction && grade == HadithGrade.SAHIH) return false
+        return when (grade) {
+            HadithGrade.SAHIH ->
+                gradingOpinions.any { it.grade == HadithGrade.SAHIH } || isSahihCollectionEntry()
+            HadithGrade.UNVERIFIED ->
+                (gradingOpinions.isEmpty() && !isSahihCollectionEntry()) ||
+                    gradingOpinions.any { it.grade == HadithGrade.UNVERIFIED }
+            else -> gradingOpinions.any { it.grade == grade }
+        }
     }
 }
