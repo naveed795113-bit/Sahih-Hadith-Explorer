@@ -3,6 +3,8 @@ package org.sahihhadith.explorer
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +28,7 @@ import org.sahihhadith.explorer.data.HadithCorpusImporter
 import org.sahihhadith.explorer.data.readerText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 private val Forest = Color(0xFF123C32)
 private val Gold = Color(0xFFC5A45D)
@@ -52,11 +55,35 @@ private fun SahihHadithApp(context: Context) {
     var selectedGrade by remember { mutableStateOf<String?>(null) }
     var selectedCollection by remember { mutableStateOf<String?>(null) }
     var selectedRecord by remember { mutableStateOf<org.sahihhadith.explorer.data.HadithRecord?>(null) }
-    val corpus by produceState<List<org.sahihhadith.explorer.data.HadithRecord>?>(null, context) {
-        value = withContext(Dispatchers.IO) {
+    var corpus by remember { mutableStateOf<List<org.sahihhadith.explorer.data.HadithRecord>>(emptyList()) }
+    var corpusStatus by remember { mutableStateOf("No corpus imported yet. Import a verified JSON dataset to populate the library.") }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(context) {
+        corpus = withContext(Dispatchers.IO) {
             runCatching {
-                context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it.readText()).records }
-            }.getOrDefault(emptyList())
+                val json = context.openFileInput("hadith-corpus.json").bufferedReader().use { it.readText() }
+                HadithCorpusImporter.parse(json).records
+            }.getOrElse {
+                runCatching { context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it.readText()).records } }.getOrDefault(emptyList())
+            }
+        }
+        if (corpus.isNotEmpty()) corpusStatus = "Loaded ${corpus.size} records from local storage."
+    }
+    val corpusPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            corpusStatus = "Validating corpus…"
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: error("Could not read the selected file.")
+                    val parsed = HadithCorpusImporter.parse(json)
+                    context.openFileOutput("hadith-corpus.json", Context.MODE_PRIVATE).bufferedWriter().use { it.write(json) }
+                    parsed
+                }
+            }
+            result.onSuccess { parsed ->
+                corpus = parsed.records
+                corpusStatus = "Imported ${parsed.records.size} records; rejected ${parsed.rejected.size}. Dataset: ${parsed.datasetId}"
+            }.onFailure { error -> corpusStatus = "Import failed: ${error.message ?: "Invalid dataset"}" }
         }
     }
     val saved = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("saved", emptySet()) ?: emptySet()) } }
@@ -101,7 +128,7 @@ private fun SahihHadithApp(context: Context) {
                     "Search" -> SearchScreen(query, {query=it}, text, muted, surface, corpus.orEmpty(), onOpen = { record -> selectedRecord=record })
                     "Quran" -> QuranScreen(text, muted, surface, corpus.orEmpty())
                     "Saved" -> HadithListScreen("Saved narrations", corpus.orEmpty().filter { saved.contains(it.id) }, text, muted, surface, fontScale, { selectedRecord=it }, { saved.remove(it.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
-                    "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
+                    "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted, corpusStatus, { corpusPicker.launch(arrayOf("application/json", "text/json", "text/plain")) })
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
             }
@@ -285,7 +312,7 @@ private fun SavedScreen(saved:List<String>, text:Color, muted:Color, surface:Col
 }
 
 @Composable
-private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, text:Color, muted:Color) {
+private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, text:Color, muted:Color, corpusStatus:String, onImport:()->Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Text("Reader settings", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
         Row(Modifier.fillMaxWidth().padding(top=18.dp),verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)){Text("Dark mode",color=text);Text("Comfortable low-light reading",color=muted,fontSize=12.sp)}; Switch(dark,onDark) }
@@ -293,7 +320,10 @@ private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, on
         Slider(value=scale,onValueChange=onScale,valueRange=0.85f..1.5f)
         Text("Preview size: ${(16*scale).toInt()} sp", color=muted)
         Text("Offline-first design • No advertisements • No account required", color=muted, modifier=Modifier.padding(top=24.dp))
-        Text("Corpus loader is ready; only records in a verified, licensed bundled dataset will be displayed.", color=muted, modifier=Modifier.padding(top=8.dp))
+        Text("HADITH DATASET", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
+        Text(corpusStatus, color=muted, modifier=Modifier.padding(top=8.dp))
+        Button(onClick=onImport, modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("Import Hadith JSON dataset") }
+        Text("Import preserves source credits and attributed grading. Invalid records are rejected; imported data stays on this device.", color=muted, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
     }
 }
 
