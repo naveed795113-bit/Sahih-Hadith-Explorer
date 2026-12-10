@@ -281,7 +281,7 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
                     Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-                    Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+                    Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
                     Text(gradeSummary(record), color=Gold, fontSize=11.sp)
@@ -297,7 +297,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
             Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-            Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+            Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
         }
@@ -415,6 +415,18 @@ private fun ListRow(title:String, subtitle:String, text:Color, muted:Color, surf
     }
 }
 
+
+private fun referencePreview(record: org.sahihhadith.explorer.data.HadithRecord): String = buildString {
+    append(record.collectionName)
+    append(" • ")
+    append(record.bookName)
+    append(" • #")
+    append(record.hadithNumber)
+    record.arabicNumber?.takeIf { it != record.hadithNumber }?.let {
+        append(" • Arabic #")
+        append(it)
+    }
+}
 
 private fun gradeSummary(record: org.sahihhadith.explorer.data.HadithRecord): String =
     when {
