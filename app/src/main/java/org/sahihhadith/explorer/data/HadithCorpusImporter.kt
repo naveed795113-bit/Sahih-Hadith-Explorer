@@ -158,6 +158,7 @@ object HadithCorpusImporter {
             collectionName = item.requiredString("collection_name"),
             bookName = item.requiredString("book_name"),
             hadithNumber = item.requiredString("hadith_number"),
+            arabicNumber = item.optStringOrNull("arabic_number"),
             chapterName = item.optStringOrNull("chapter_name"),
             topics = topics,
             gradingOpinions = gradings,
