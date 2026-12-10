@@ -38,14 +38,14 @@ The Rasikh API terms dated 2026-11-30 state:
 - Whole-book bulk downloads are explicitly allowed for offline apps, provided each displayed item retains its attribution/credit line and cached material is refreshed when corrections or withdrawn items are announced.
 - The terms identify the Arabic and English editions from `fawazahmed0/hadith-api` for the six books and Muwatta as public domain under the Unlicense.
 - The terms do not grant rights to other publishers' translations; the Urdu editions listed are no-modification, non-commercial texts with per-item credit requirements.
-- The documentation describes Roman Urdu as available on only some endpoints. Earlier direct endpoint checks in this project did not confirm Roman support for bulk collection downloads. Therefore, do not assume a complete bulk Roman Urdu/Hinglish edition exists.
+- The documentation describes `roman` as available on only some endpoints, not as a complete language edition for every collection. The published collection/source catalogue lists Arabic, Urdu and English for Hadith books; it does not identify a complete Roman-Urdu Hadith translation edition. Earlier direct endpoint checks in this project also did not confirm Roman support for bulk collection downloads. The Roman-Urdu interface and search support described by Rasikh are not evidence that the underlying Hadith texts have a complete Roman-Urdu translation. Therefore, do not assume a complete bulk Roman Urdu/Hinglish edition exists. The current source list explicitly identifies Arabic and English for the six books and Muwatta as Unlicense/public-domain material; other books have their own source and attribution conditions.
 
 References:
 - Terms: https://rasikh.ai/en/terms?text=en
 - API documentation: https://rasikh.ai/roman/docs
 - Bulk endpoint: `GET /v1/collections/{collection}/bulk`
 
-This makes Rasikh a promising source for an attributed Arabic/English offline base, not a complete Hinglish dataset. The API terms also prohibit republishing Rasikh's text as the app's own API or download dataset. The app may display/cache the source data under the stated conditions; it must not redistribute the source corpus as a standalone dataset.
+This makes Rasikh a promising source for an attributed Arabic/English offline base, not a complete Hinglish dataset. Its terms also require credit to Rasikh itself and the individual source/translator credits; grades must be shown with the named grader and must not be presented as Rasikh's own verdict. The API terms also prohibit republishing Rasikh's text as the app's own API or download dataset. The app may display/cache the source data under the stated conditions; it must not redistribute the source corpus as a standalone dataset.
 
 ## Hinglish requirement
 
