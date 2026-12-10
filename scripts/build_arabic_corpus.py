@@ -22,8 +22,29 @@ def fetch(filename):
     with urllib.request.urlopen(request, timeout=90) as response:
         return json.loads(response.read().decode("utf-8"))
 
+def classify_section(title):
+    value = title.lower()
+    rules = [
+        (("prayer", "salat", "salah", "wudu", "ablution", "purification", "tayammum", "ghusl", "mosque", "adhan", "adhaan", "prostration", "witr", "tahajjud"), "salah"),
+        (("fast", "sawm", "ramadan", "ramadaan", "iftar", "suhoor", "itikaf"), "fasting"),
+        (("zakat", "charity", "sadaqah", "sadaqa"), "zakat"),
+        (("hajj", "pilgrim", "umrah", "ihram", "tawaf", "sacrifice"), "hajj"),
+        (("faith", "belief", "iman", "tawheed", "oneness", "angels", "destiny", "qadar"), "iman"),
+        (("qur", "quran", "recitation", "reading", "revelation"), "quran"),
+        (("invocation", "supplication", "remembrance", "dhikr", "dua", "forgiveness"), "dua"),
+        (("marriage", "nikah", "wedlock", "divorce", "family", "children", "suckling"), "family"),
+        (("sales", "trade", "transaction", "business", "loan", "debt", "interest", "riba", "hiring", "wages"), "trade"),
+        (("funeral", "death", "grave", "paradise", "hell", "judgment day", "resurrection"), "hereafter"),
+        (("manners", "etiquette", "character", "greetings", "parents", "neighbour", "neighbor", "kinship", "truthfulness", "humility"), "character"),
+    ]
+    for keywords, topic_id in rules:
+        if any(word in value for word in keywords):
+            return topic_id
+    return None
+
+
 def normalize_grade(value):
-    value = str(value).strip().lower().replace("'", "")
+    value = str(value).strip().lower().replace("’", "'")
     mapping = {
         "sahih": "SAHIH", "authentic": "SAHIH",
         "hasan": "HASAN", "good": "HASAN",
@@ -35,7 +56,7 @@ def normalize_grade(value):
 def convert(book_file, collection):
     source = fetch(book_file)
     metadata = source.get("metadata") or {}
-    sections = metadata.get("section") or {}
+    sections = metadata.get("sections") or {}
     records = []
     for row in source.get("hadiths") or []:
         arabic = str(row.get("text") or "").strip()
@@ -44,7 +65,7 @@ def convert(book_file, collection):
             continue
         ref = row.get("reference") or {}
         book_no = str(ref.get("book") or "")
-        book_name = str(sections.get(book_no) or f"Book {book_no or 'unspecified'}")
+        book_name = str(sections.get(book_no) or ("Introduction" if book_no == "0" else f"Book {book_no or 'unspecified'}"))
         grades = []
         for opinion in row.get("grades") or []:
             grade = normalize_grade(opinion.get("grade"))
@@ -55,13 +76,15 @@ def convert(book_file, collection):
                     "scholar_or_authority": authority,
                     "explanation": None
                 })
+        section_topic = classify_section(book_name)
         record = {
             "id": f"{collection.lower().replace(' ', '-')}-{number}",
             "arabic_text": arabic,
             "collection_name": collection,
             "book_name": book_name,
             "hadith_number": str(number),
-            "topics": [],
+            "chapter_name": book_name,
+            "topics": [section_topic] if section_topic else [],
             "source_attribution": "Arabic text: fawazahmed0/hadith-api, Unlicense (public-domain source text); source edition fetched from the project's v1 Arabic edition.",
             "source_url": f"https://github.com/fawazahmed0/hadith-api",
             "text_edition": "fawazahmed0/hadith-api v1 Arabic edition",
