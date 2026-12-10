@@ -61,9 +61,15 @@ data class HadithRecord(
         require(collectionName.isNotBlank() && bookName.isNotBlank() && hadithNumber.isNotBlank())
     }
 
-    /** A record matches a grade only when an attributed grading supports it. */
+    /** Collection-level Sahih classification is kept distinct from individual scholar opinions. */
+    fun isSahihCollectionEntry(): Boolean =
+        (collectionName.equals("Sahih al-Bukhari", true) || collectionName.equals("Sahih Muslim", true)) &&
+            !bookName.equals("Introduction", true) && gradingOpinions.isEmpty()
+
     fun hasGrade(grade: HadithGrade): Boolean = when (grade) {
-        HadithGrade.UNVERIFIED -> gradingOpinions.isEmpty() || gradingOpinions.any { it.grade == HadithGrade.UNVERIFIED }
+        HadithGrade.SAHIH -> gradingOpinions.any { it.grade == HadithGrade.SAHIH } || isSahihCollectionEntry()
+        HadithGrade.UNVERIFIED -> (gradingOpinions.isEmpty() && !isSahihCollectionEntry()) ||
+            gradingOpinions.any { it.grade == HadithGrade.UNVERIFIED }
         else -> gradingOpinions.any { it.grade == grade }
     }
 }
