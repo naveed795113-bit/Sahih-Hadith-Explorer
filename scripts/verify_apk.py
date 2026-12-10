@@ -46,7 +46,7 @@ def inspect_apk(path):
     if None in ids or len(ids) != len(set(ids)):
         raise SystemExit(f"{path.name}: missing or duplicate record IDs")
 
-    collections = collections_counter = collections.Counter(
+    collections_counter = collections.Counter(
         record.get("collection_name") for record in records
     )
     if set(collections_counter) != EXPECTED_COLLECTIONS:
