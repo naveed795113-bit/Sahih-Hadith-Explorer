@@ -337,7 +337,20 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text(referenceLine, color=muted, fontSize=12.sp)
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
-            reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)); if (reader.pronunciationGenerated) Text("Automatically rendered from Arabic script; verify recitation with a qualified teacher.",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
+            reader.arabicPronunciationGuide?.let {
+                Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp))
+                Text(it, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
+                if (reader.pronunciationGenerated) Text("Automatic reading aid — not a verified scholarly transliteration. Confirm pronunciation with a qualified teacher.", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+            }
+            Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
+            if (reader.hinglishMeaning != null) {
+                Text(reader.hinglishMeaning, color=text, fontSize=(17*fontScale).sp, modifier=Modifier.padding(top=7.dp))
+                record.translations.hinglishAttribution?.let { attribution ->
+                    Text("Meaning source: $attribution", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=5.dp))
+                }
+            } else {
+                Text("Verified Hinglish meaning is not available for this narration yet. No meaning has been invented or substituted.", color=muted, fontSize=13.sp, modifier=Modifier.padding(top=7.dp))
+            }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             if (record.gradingOpinions.isEmpty()) {
                 Text(gradeSummary(record),color=muted,modifier=Modifier.padding(top=5.dp))
