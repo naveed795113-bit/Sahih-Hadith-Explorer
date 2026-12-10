@@ -257,9 +257,9 @@ def convert(book_file, collection):
                 "scholar_or_authority": authority,
                 "explanation": f"Source grade wording: {source_grade}"
             })
-        section_topic = classify_section(book_name)
+        section_topic = classify_section(book_name) or "other"
         section_subtopic = classify_subtopic(book_name, section_topic)
-        topic_tags = [tag for tag in (section_topic, section_subtopic) if tag]
+        topic_tags = [section_topic] + ([section_subtopic] if section_subtopic else [])
         record = {
             "id": f"{collection.lower().replace(' ', '-')}-{number}",
             "arabic_text": arabic,
