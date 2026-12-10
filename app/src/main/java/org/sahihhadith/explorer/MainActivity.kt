@@ -139,7 +139,7 @@ private fun SahihHadithApp(context: Context) {
                     "Quran" -> QuranScreen(text, muted, surface, corpus.orEmpty())
                     "Saved" -> HadithListScreen("Saved narrations", corpus.orEmpty().filter { saved.contains(it.id) }, text, muted, surface, fontScale, { selectedRecord=it }, { tab="Home" })
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted, corpusStatus, { corpusPicker.launch(arrayOf("application/json", "text/json", "text/plain")) })
-                    else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
+                    else -> HomeScreen(text, muted, surface, saved.size, corpus.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
             }
             }
@@ -148,12 +148,18 @@ private fun SahihHadithApp(context: Context) {
 }
 
 @Composable
-private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: Int, onTopics:()->Unit, onGrade:(String)->Unit, onCollection:(String)->Unit, onSettings:()->Unit, onSaved:()->Unit) {
+private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: Int, corpusCount: Int, onTopics:()->Unit, onGrade:(String)->Unit, onCollection:(String)->Unit, onSettings:()->Unit, onSaved:()->Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp)) {
         item {
             Spacer(Modifier.height(20.dp))
             Text("Assalamu Alaikum", fontSize=25.sp, fontWeight=FontWeight.Bold, color=text)
             Text("Explore Hadith by subject, source and scholarly grading.", color=muted)
+            Card(Modifier.fillMaxWidth().padding(top=12.dp).clickable { onSettings() }, colors=CardDefaults.cardColors(containerColor=surface), shape=RoundedCornerShape(14.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(if(corpusCount > 0) "$corpusCount records loaded" else "Hadith corpus not imported", color=text, fontWeight=FontWeight.Bold)
+                    Text(if(corpusCount > 0) "Records available for offline browsing." else "Import a verified, source-attributed JSON corpus in Settings to populate the library.", color=muted, fontSize=12.sp, modifier=Modifier.padding(top=4.dp))
+                }
+            }
             Spacer(Modifier.height(18.dp))
             Card(colors=CardDefaults.cardColors(containerColor=Forest), shape=RoundedCornerShape(22.dp), modifier=Modifier.fillMaxWidth().clickable{onTopics()}) {
                 Column(Modifier.padding(20.dp)) {
