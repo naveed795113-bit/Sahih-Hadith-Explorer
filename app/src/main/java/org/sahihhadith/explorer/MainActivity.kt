@@ -239,18 +239,16 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
         item {
             Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
-            OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
+            OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, Hinglish transliteration, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
             Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
-            Text("Arabic original • Hinglish pronunciation • Hinglish meaning • Urdu • English • collection • book • Hadith number • chapter • topics • grading authorities • Quran references", color=muted, fontSize=12.sp)
+            Text("Arabic original • Hinglish transliteration • collection • book • Hadith number • chapter • topics • grading authorities • Quran references", color=muted, fontSize=12.sp)
             if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the imported verified corpus.", color=muted, modifier=Modifier.padding(top=12.dp))
         }
         items(matches, key={it.id}) { record ->
             Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable { onOpen(record) }, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
-                    Text(if (record.hinglishTransliteration.isNullOrBlank()) "AUTO-GENERATED HINGLISH PRONUNCIATION" else "HINGLISH PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-                    Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
-                    record.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
+                    Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
                     Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
@@ -267,8 +265,6 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
         Column(Modifier.padding(14.dp)) {
             Text(record.arabicText, color=text, fontSize=21.sp)
             Text(if (record.hinglishTransliteration.isNullOrBlank()) "AUTO-GENERATED HINGLISH PRONUNCIATION" else "HINGLISH PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-            Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
-            record.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
             Text(gradeSummary(record), color=Gold, fontSize=11.sp)
@@ -280,7 +276,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
 private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer.data.HadithRecord>, text:Color, muted:Color, surface:Color, fontScale:Float, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit, onBack:()->Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item { Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=12.dp)); Text(title, color=text, fontSize=(24*fontScale).sp, fontWeight=FontWeight.Bold); Text("${records.size} imported records", color=muted) }
-        if(records.isEmpty()) item { Text("No verified narrations are currently loaded. Hadith text, grades and Hinglish meanings are never guessed.", color=muted, modifier=Modifier.padding(top=14.dp)) }
+        if(records.isEmpty()) item { Text("No verified narrations are currently loaded. Hadith text, grades and Hinglish transliterations are shown separately from meanings.", color=muted, modifier=Modifier.padding(top=14.dp)) }
         items(records, key={it.id}) { record -> HadithCard(record,text,muted,surface){onOpen(record)} }
     }
 }
