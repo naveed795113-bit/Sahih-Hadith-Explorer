@@ -165,6 +165,33 @@ def normalize_grade(value):
         return "SAHIH"
     return "UNVERIFIED"
 
+def validate_classifier_rules():
+    grade_cases = {
+        "Sahih": "SAHIH",
+        "Sahih Lighairihi": "SAHIH",
+        "Hasan Sahih": "HASAN",
+        "Isnaad Hasan": "HASAN",
+        "Da'if": "DAIF",
+        "Very Daif": "DAIF",
+        "Mawdu": "MAWDU",
+        "Mauquf Sahih": "UNVERIFIED",
+        "Sahih Muquf": "UNVERIFIED",
+        "Maqtu Sahih": "UNVERIFIED",
+        "Mursal Sahih Isnaad": "UNVERIFIED",
+        "Shadh, Sahih": "UNVERIFIED",
+    }
+    for source_wording, expected in grade_cases.items():
+        actual = normalize_grade(source_wording)
+        if actual != expected:
+            raise SystemExit(f"Grade mapping regression for {source_wording!r}: expected {expected}, got {actual}")
+    if classify_section("Revelation") is not None:
+        raise SystemExit("Generic Revelation heading must not be assigned to the Quran topic.")
+    if classify_section("Prayer (Kitab Al-Salat)") != "salah":
+        raise SystemExit("Prayer heading must map to the Salah topic.")
+    if classify_subtopic("Witr and Tahajjud", "salah") != "Witr and Tahajjud":
+        raise SystemExit("Witr chapter heading must map to its Salah subtopic.")
+
+
 def convert(book_file, collection):
     source = fetch(book_file)
     metadata = source.get("metadata") or {}
@@ -263,6 +290,7 @@ def convert(book_file, collection):
     return records
 
 def main():
+    validate_classifier_rules()
     records = []
     for filename, collection in BOOKS:
         imported = convert(filename, collection)
@@ -273,6 +301,10 @@ def main():
         raise SystemExit("Duplicate IDs detected in upstream data; refusing to emit corpus.")
     if not records:
         raise SystemExit("No records were imported; refusing to emit an empty corpus.")
+    expected_collections = {collection for _, collection in BOOKS}
+    actual_collections = {record["collection_name"] for record in records}
+    if actual_collections != expected_collections:
+        raise SystemExit(f"Collection coverage mismatch: missing={sorted(expected_collections - actual_collections)}, unexpected={sorted(actual_collections - expected_collections)}")
     titled = sum(not r["book_name"].startswith("Book ") for r in records)
     topical = sum(bool(r["topics"]) for r in records)
     print(f"Validated section titles on {titled}/{len(records)} records; topic-tagged {topical}/{len(records)}.")
