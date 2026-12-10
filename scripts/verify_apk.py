@@ -60,6 +60,8 @@ def inspect_apk(path):
     subject_count = 0
     other_count = 0
     for record in records:
+        if "\\uFFFD" in record["arabic_text"] or "\\uFFFC" in record["arabic_text"]:
+            raise SystemExit(f"{path.name}: corrupted Unicode in {record.get('id')}")
         for required in ("arabic_text", "source_attribution", "source_url",
                          "collection_name", "book_name", "hadith_number", "arabic_number"):
             if not str(record.get(required, "")).strip():
