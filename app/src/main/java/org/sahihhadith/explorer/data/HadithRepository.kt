@@ -67,6 +67,7 @@ class LocalHadithRepository(records: List<HadithRecord> = emptyList()) : HadithR
         record.collectionName,
         record.bookName,
         record.hadithNumber,
+        record.arabicNumber,
         record.chapterName,
         record.topics.joinToString(" "),
         record.gradingOpinions.joinToString(" ") { opinion ->
