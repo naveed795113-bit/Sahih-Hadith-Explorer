@@ -49,14 +49,22 @@ def classify_section(title):
 
 
 def normalize_grade(value):
-    value = str(value).strip().lower().replace("’", "'")
-    mapping = {
-        "sahih": "SAHIH", "authentic": "SAHIH",
-        "hasan": "HASAN", "good": "HASAN",
-        "daif": "DAIF", "daeef": "DAIF", "weak": "DAIF",
-        "mawdu": "MAWDU", "fabricated": "MAWDU",
-    }
-    return mapping.get(value)
+    raw = str(value or "").strip().lower().replace("’", "'")
+    compact = raw.replace("-", " ").replace("_", " ")
+    if not compact:
+        return "UNVERIFIED"
+    # Preserve the original source wording in each opinion's explanation.
+    # Composite terms such as "Hasan Sahih" are grouped as Hasan rather than
+    # silently promoted to Sahih; "Sahih li-ghairihi" remains in Sahih.
+    if "mawdu" in compact or "fabricat" in compact:
+        return "MAWDU"
+    if any(term in compact for term in ("daif", "daeef", "da'eef", "weak", "very weak")):
+        return "DAIF"
+    if "hasan" in compact or "good" in compact:
+        return "HASAN"
+    if "sahih" in compact or "authentic" in compact:
+        return "SAHIH"
+    return "UNVERIFIED"
 
 def convert(book_file, collection):
     source = fetch(book_file)
@@ -113,14 +121,16 @@ def convert(book_file, collection):
             book_name = "Introduction" if book_no == "0" else f"Book {book_no or 'unspecified'}"
         grades = []
         for opinion in row.get("grades") or []:
-            grade = normalize_grade(opinion.get("grade"))
-            authority = str(opinion.get("name") or "").strip()
-            if grade and authority:
-                grades.append({
-                    "grade": grade,
-                    "scholar_or_authority": authority,
-                    "explanation": None
-                })
+            source_grade = str(opinion.get("grade") or "").strip()
+            if not source_grade:
+                continue
+            grade = normalize_grade(source_grade)
+            authority = str(opinion.get("name") or "").strip() or "Grader not named in source"
+            grades.append({
+                "grade": grade,
+                "scholar_or_authority": authority,
+                "explanation": f"Source grade wording: {source_grade}"
+            })
         section_topic = classify_section(book_name)
         record = {
             "id": f"{collection.lower().replace(' ', '-')}-{number}",
