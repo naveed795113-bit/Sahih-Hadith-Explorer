@@ -13,14 +13,14 @@ Native Android Hadith research app built with Kotlin and Jetpack Compose. The in
 No complete verified Hadith corpus is currently bundled. The app must not claim that all Sahih narrations are present until a source-by-source import and validation is finished. No narration, grade, Quran link or Hinglish rendering is fabricated to make the catalogue look populated.
 
 ## Corpus import format (schema version 1)
-A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. Each record requires:
+A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. A syntactically valid empty starter file is provided at `docs/hadith-corpus-template.json`; replace the dataset ID and populate it only with records whose text, grading, translation and redistribution rights have been checked. Each record requires:
 - `id`, `arabic_text`, `hinglish_transliteration` (pronunciation in Roman Urdu/Hinglish), and `source_attribution`.
 - `collection_name`, `book_name`, and `hadith_number`.
 - `translations.hinglish` (natural Hinglish meaning) and `translations.hinglish_attribution`.
 - One or more `grading_opinions`, each with `grade` and `scholar_or_authority`. Allowed grade values: `SAHIH`, `HASAN`, `DAIF`, `MAWDU`, `UNVERIFIED`.
 - Optional Urdu/English translations and their attribution, topic IDs, source URL, edition, chapter and Quran references.
 
-Each Quran reference uses `surah_number`, `surah_name`, `ayah_start`, optional `ayah_end`, and `relationship` (`DIRECT_QUOTATION` or `RELATED_THEME`). Text is retained as supplied. Invalid records are rejected with an index and reason; missing Hinglish is never auto-transliterated or machine-filled.
+Each Quran reference uses `surah_number`, `surah_name`, `ayah_start`, optional `ayah_end`, and `relationship` (`DIRECT_QUOTATION` or `RELATED_THEME`). Text is retained as supplied. Invalid records are rejected with an index and reason; duplicate IDs are rejected; missing Hinglish is never auto-transliterated or machine-filled. The app's Settings screen imports this JSON from device storage and keeps it offline on that device.
 
 ## Source and licensing rules
 Every record and translation must retain its own source/credit line. Grade opinions must remain attributed to the named scholar or authority; collection membership alone is not used to infer a grade. Check each upstream source's license before redistributing or bundling its data. The Rasikh public API documents bulk Hadith endpoints, but says Roman Urdu is available only on some endpoints and some translations/content are non-commercial only. Commercial distribution requires permission where the source terms require it. See:
