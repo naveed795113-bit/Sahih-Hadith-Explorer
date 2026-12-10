@@ -23,7 +23,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Validate corpus acquisition script
-        run: python3 -m py_compile scripts/build_arabic_corpus.py
+        run: python3 -m py_compile scripts/build_arabic_corpus.py scripts/verify_apk.py
       - name: Acquire seven Arabic Hadith collections
         run: python3 scripts/build_arabic_corpus.py
       - name: Build debug and installable release APKs
