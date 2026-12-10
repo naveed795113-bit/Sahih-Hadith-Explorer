@@ -91,3 +91,17 @@ The app accepts schema-version-1 JSON only when each record has:
 - any published grading opinions with the named scholar/authority. A record with no published grading is accepted only into the **Unverified** section; no grade is inferred.
 
 Rejected records remain excluded and reported. Duplicate IDs are rejected. Never infer Sahih solely from the collection name. The importer allows missing source pronunciation; the reader generates a clearly identified mechanical fallback. Natural Hinglish meaning is optional metadata and is not displayed as a substitute for transliteration. Arabic-only records must not be passed off as human-reviewed transliteration records. A corpus release should also include its source manifest, edition identifiers, license texts, revision pins, and validation report.
+
+
+## Multilingual reader implementation (2026-12-10)
+
+The Android record schema and reader now keep two independent groups of fields:
+
+- **Arabic-matn transliteration:** Urdu script, Hinglish/Roman Urdu, and English/academic Roman, each with its own optional source attribution.
+- **Meaning/translation:** Urdu, Hinglish/Roman Urdu, and English, each with its own optional translator/source attribution.
+
+The reader displays all six slots separately and never treats a translation as a pronunciation transliteration. Missing source text is explicitly marked unavailable. The existing Arabic-to-Hinglish mechanical fallback remains labelled as an unverified reading aid; it is not used to fabricate Urdu-script or academic transliterations, nor any translation.
+
+The current seven-collection build script still emits Arabic-only records with an empty translations object. Therefore this code change makes the app capable of displaying verified multilingual content but does **not** populate the Urdu, Hinglish or English translation/transliteration fields across the corpus. Those fields must be filled from a rights-cleared, edition-matched source with per-item attribution and then validated against collection and hadith numbering before a release can claim multilingual completeness.
+
+Rasikh's API documentation describes whole-book bulk endpoints for offline apps and language values including Urdu, English, and Roman Urdu on some endpoints. Roman Urdu is a language/translation edition, not Arabic-matn phonetic transliteration. The app must preserve Rasikh/source attribution on every displayed text and must follow each underlying source's licence and non-commercial restrictions. References: https://rasikh.ai/roman/docs and https://rasikh.ai/en/terms?text=en.
