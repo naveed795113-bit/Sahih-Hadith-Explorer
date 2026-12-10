@@ -72,12 +72,20 @@ private fun SahihHadithApp(context: Context) {
         if (uri != null) scope.launch {
             corpusStatus = "Validating corpus…"
             val result = withContext(Dispatchers.IO) {
+                val pendingFile = context.getFileStreamPath("hadith-corpus.pending")
+                val corpusFile = context.getFileStreamPath("hadith-corpus.json")
                 runCatching {
-                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: error("Could not read the selected file.")
-                    val parsed = HadithCorpusImporter.parse(json)
-                    context.openFileOutput("hadith-corpus.json", Context.MODE_PRIVATE).bufferedWriter().use { it.write(json) }
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        pendingFile.outputStream().use { output -> input.copyTo(output) }
+                    } ?: error("Could not read the selected file.")
+                    val parsed = pendingFile.inputStream().bufferedReader().use { HadithCorpusImporter.parse(it) }
+                    if (corpusFile.exists() && !corpusFile.delete()) error("Could not replace the existing corpus.")
+                    if (!pendingFile.renameTo(corpusFile)) {
+                        pendingFile.copyTo(corpusFile, overwrite = true)
+                        pendingFile.delete()
+                    }
                     parsed
-                }
+                }.onFailure { pendingFile.delete() }
             }
             result.onSuccess { parsed ->
                 corpus = parsed.records
