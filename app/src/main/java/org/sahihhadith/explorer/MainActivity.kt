@@ -284,9 +284,12 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
             reader.hinglishMeaning?.let { Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(18*fontScale).sp,modifier=Modifier.padding(top=7.dp)) }
+            record.translations.hinglishAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION / PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)) }
             reader.urduMeaning?.let { Text("URDU MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
+            record.translations.urduAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             reader.englishMeaning?.let { Text("ENGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
+            record.translations.englishAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
             Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
@@ -311,6 +314,7 @@ private fun QuranScreen(text:Color, muted:Color, surface:Color, records:List<org
                     Text(if(ref.relationship == org.sahihhadith.explorer.data.ReferenceRelationship.DIRECT_QUOTATION) "Direct quotation" else "Related theme", color=Gold, fontSize=12.sp)
                     ref.arabicText?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
                     ref.translations.hinglish?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
+                    ref.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=4.dp)) }
                     Text("${record.collectionName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
                 }
             }
