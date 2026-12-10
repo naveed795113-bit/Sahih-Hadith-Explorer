@@ -30,6 +30,16 @@ Do not bundle a purportedly complete multilingual corpus until each text edition
 - The published counts show that the authored CC0 subset is not a complete translation of Bukhari or Muslim.
 - Reference: https://i-muslim.com/ur/downloads
 
+## Bundled Arabic baseline added to this repository
+
+The build now runs `scripts/build_arabic_corpus.py` before Gradle. The script fetches the Arabic edition JSON files for Sahih al-Bukhari and Sahih Muslim from the v1 releases of `fawazahmed0/hadith-api`, maps the supplied Arabic text, collection/book/number and any upstream grading opinions into the app schema, and bundles the resulting file under Android assets. The upstream project identifies its data as Unlicense; the script retains source attribution and does not add translations, pronunciation text, or guessed grades. Any missing grade remains Unverified.
+
+The reader's Arabic-to-Roman output is a mechanical fallback, not a source-provided or scholarly-verified pronunciation. It is explicitly labelled in the UI. This improves offline access to Arabic Sahihayn source texts but does not satisfy the requirement for a complete, human-reviewed Hinglish pronunciation layer or complete topic tags. The build log reports the generated record count; the generated file is not committed as a second copy.
+
+References:
+- Dataset repository: https://github.com/fawazahmed0/hadith-api
+- Unlicense: https://github.com/fawazahmed0/hadith-api/blob/1/LICENSE
+
 ## Rasikh API — confirmed limited-use path
 
 The Rasikh API terms dated 2026-11-30 state:
@@ -65,7 +75,7 @@ References:
 
 ## Hinglish requirement
 
-No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Arabic-to-Roman-Hinglish pronunciation guide for all target narrations. A Roman Urdu translation is not interchangeable with phonetic transliteration of the Arabic matn. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
+No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Arabic-to-Roman-Hinglish pronunciation guide for all target narrations. A Roman Urdu translation is not interchangeable with phonetic transliteration of the Arabic matn. The app now generates an explicitly unverified mechanical fallback where the source lacks one. Rasikh provides an allowed non-commercial/offline Arabic-English source path and documents limited `roman` support, but does not establish full Roman-Urdu coverage across the complete corpus. Jami'ul Ilm advertises Roman Urdu editions, but redistribution permission for those editions remains unconfirmed. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
 
 For that reason, this repository intentionally does not ship fabricated Hinglish, machine-generated meanings, guessed grades, or an empty file presented as a populated library. A complete corpus requires either:
 1. a complete dataset with explicit rights covering the exact text/translation editions and all required fields; or
@@ -74,7 +84,7 @@ For that reason, this repository intentionally does not ship fabricated Hinglish
 ## App import contract
 
 The app accepts schema-version-1 JSON only when each record has:
-- Arabic original and a separate Hinglish pronunciation/transliteration field;
+- Arabic original; source-provided Hinglish pronunciation is optional, and the app's fallback is labelled as mechanically generated rather than verified;
 - an optional natural Hinglish meaning and its translator attribution when supplied; the pronunciation transliteration remains a distinct required field;
 - collection, book, and hadith number;
 - item-level source credit and a stable source URL or edition identifier where the source provides one;
