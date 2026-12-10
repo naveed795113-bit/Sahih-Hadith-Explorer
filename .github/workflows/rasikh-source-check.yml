@@ -1,0 +1,23 @@
+name: Check Hadith source availability
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check collection and Roman Urdu bulk availability
+        shell: bash
+        run: |
+          set +e
+          for url in \
+            "https://api.rasikh.ai/v1/collections" \
+            "https://api.rasikh.ai/v1/collections/bulk" \
+            "https://api.rasikh.ai/v1/collections/bukhari/bulk?lang=roman&page=1" \
+            "https://api.rasikh.ai/v1/collections/muslim/bulk?lang=roman&page=1"; do
+            echo "===== $url ====="
+            curl --location --silent --show-error --max-time 45 \
+              --write-out "\\nHTTP_STATUS:%{http_code}\\n" "$url" | head -c 7000
+            echo
+          done
