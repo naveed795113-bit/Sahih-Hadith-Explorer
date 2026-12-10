@@ -142,12 +142,12 @@ private fun SahihHadithApp(context: Context) {
                         val inParentTopic = record.topics.any { it.equals(selectedTopic, true) }
                         val directSubtopic = record.topics.any { it.equals(selectedSubtopic, true) }
                         val headingMatch = listOfNotNull(record.chapterName, record.bookName)
-                            .any { heading -> requestedWords.any { heading.contains(it, ignoreCase = true) } }
+                            .any { heading -> heading.equals(selectedSubtopic, ignoreCase = true) || requestedWords.any { heading.contains(it, ignoreCase = true) } }
                         inParentTopic && (directSubtopic || headingMatch)
                     }
                     HadithListScreen(selectedSubtopic!!, matchingRecords, text, muted, surface, fontScale, { selectedRecord=it }, { selectedSubtopic=null })
                 }
-                selectedTopic != null -> TopicDetail(selectedTopic!!, text, muted, surface, fontScale) { selectedSubtopic=it }
+                selectedTopic != null -> TopicDetail(selectedTopic!!, corpus.orEmpty(), text, muted, surface, fontScale) { selectedSubtopic=it }
                 selectedGrade != null -> {
                     val grade = when(selectedGrade) { "Sahih" -> org.sahihhadith.explorer.data.HadithGrade.SAHIH; "Hasan" -> org.sahihhadith.explorer.data.HadithGrade.HASAN; "Da'if" -> org.sahihhadith.explorer.data.HadithGrade.DAIF; "Mawdu" -> org.sahihhadith.explorer.data.HadithGrade.MAWDU; else -> org.sahihhadith.explorer.data.HadithGrade.UNVERIFIED }
                     HadithListScreen("$selectedGrade narrations", corpus.orEmpty().filter { it.hasGrade(grade) }, text, muted, surface, fontScale, { selectedRecord=it }, { selectedGrade=null })
@@ -219,12 +219,23 @@ private fun TopicScreen(text:Color, muted:Color, surface:Color, onSelect:(String
 }
 
 @Composable
-private fun TopicDetail(id:String, text:Color, muted:Color, surface:Color, fontScale:Float, onSubtopic:(String)->Unit) {
+private fun TopicDetail(id:String, records:List<org.sahihhadith.explorer.data.HadithRecord>, text:Color, muted:Color, surface:Color, fontScale:Float, onSubtopic:(String)->Unit) {
     val topic = TopicCatalog.topics.firstOrNull{it.id==id}
+    val sourceChapters = records.asSequence()
+        .filter { record -> record.topics.any { it.equals(id, true) } }
+        .mapNotNull { record -> record.chapterName?.takeIf { it.isNotBlank() } ?: record.bookName.takeIf { it.isNotBlank() } }
+        .distinct()
+        .sorted()
+        .toList()
+    val subtopics = ((topic?.subtopics ?: emptyList()) + sourceChapters).distinct()
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
-        item { Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold); Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=16.dp)); Text("SUBTOPICS", color=Gold, fontWeight=FontWeight.Bold) }
-        items(topic?.subtopics ?: emptyList()) { sub -> ListRow(sub, "Open topic", text, muted, surface) { onSubtopic(sub) } }
-        item { Text("Choose a subtopic to open its matching narrations from the imported corpus.", color=muted, modifier=Modifier.padding(12.dp)) }
+        item {
+            Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold)
+            Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=16.dp))
+            Text("SUBTOPICS AND SOURCE CHAPTERS", color=Gold, fontWeight=FontWeight.Bold)
+        }
+        items(subtopics) { sub -> ListRow(sub, "Open matching narrations", text, muted, surface) { onSubtopic(sub) } }
+        item { Text("Subject subtopics are followed by source chapter headings so imported narrations remain browsable even when a chapter has no narrower topic tag.", color=muted, modifier=Modifier.padding(12.dp)) }
     }
 }
 
