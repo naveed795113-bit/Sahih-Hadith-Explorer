@@ -233,7 +233,8 @@ private fun TopicDetail(id:String, records:List<org.sahihhadith.explorer.data.Ha
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item {
             Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold)
-            Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=16.dp))
+            Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=8.dp))
+            Text("SAHIH NARRATIONS ONLY", color=Gold, fontSize=11.sp, fontWeight=FontWeight.Bold, modifier=Modifier.padding(bottom=10.dp))
             Text("SUBTOPICS AND SOURCE CHAPTERS", color=Gold, fontWeight=FontWeight.Bold)
         }
         items(subtopics) { sub -> ListRow(sub, "Open matching narrations", text, muted, surface) { onSubtopic(sub) } }
