@@ -33,6 +33,7 @@ class CorpusStartupTest {
         }
         composeRule.onNodeWithText("Topics").performClick()
         composeRule.onNodeWithText("Prayer (Salah)").performClick()
+        composeRule.onNodeWithText("SAHIH NARRATIONS ONLY").assertExists()
         composeRule.onNodeWithText("SUBTOPICS AND SOURCE CHAPTERS").assertExists()
     }
 }
