@@ -67,7 +67,7 @@ private fun SahihHadithApp(context: Context) {
                 runCatching { context.assets.open("hadith-corpus.json").bufferedReader().use { HadithCorpusImporter.parse(it.readText()).records } }.getOrDefault(emptyList())
             }
         }
-        if (corpus.isNotEmpty()) corpusStatus = "Loaded ${corpus.size} records from local storage."
+        if (corpus.isNotEmpty()) corpusStatus = "Loaded ${corpus.size} Hadith records for offline reading."
     }
     val corpusPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -294,13 +294,7 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=12.sp)
             Text("ARABIC ORIGINAL", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp))
             Text(reader.arabicOriginal, color=text, fontSize=(26*fontScale).sp, modifier=Modifier.padding(top=8.dp))
-            reader.hinglishMeaning?.let { Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(18*fontScale).sp,modifier=Modifier.padding(top=7.dp)) }
-            record.translations.hinglishAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
-            reader.arabicPronunciationGuide?.let { Text(if (reader.pronunciationGenerated) "AUTO-GENERATED HINGLISH PRONUNCIATION GUIDE" else "SOURCE-PROVIDED HINGLISH TRANSLITERATION / PRONUNCIATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)); if (reader.pronunciationGenerated) Text("Mechanical Arabic-letter rendering; verify pronunciation with a qualified reciter. This is not a scholarly transliteration.",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
-            reader.urduMeaning?.let { Text("URDU MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
-            record.translations.urduAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
-            reader.englishMeaning?.let { Text("ENGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,modifier=Modifier.padding(top=7.dp)) }
-            record.translations.englishAttribution?.let { Text("Translation: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
+            reader.arabicPronunciationGuide?.let { Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=20.dp)); Text(it,color=text,fontSize=(17*fontScale).sp,modifier=Modifier.padding(top=7.dp)); if (reader.pronunciationGenerated) Text("Automatically rendered from Arabic script; verify recitation with a qualified teacher.",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
             Text("GRADING",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             if (record.gradingOpinions.isEmpty()) Text(gradeSummary(record),color=muted,modifier=Modifier.padding(top=5.dp)) else record.gradingOpinions.forEach { Text("${it.grade} — ${it.scholarOrAuthority}",color=text,modifier=Modifier.padding(top=5.dp)) }
             Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
