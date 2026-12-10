@@ -59,7 +59,7 @@ def inspect_apk(path):
     topic_count = 0
     for record in records:
         for required in ("arabic_text", "source_attribution", "source_url",
-                         "collection_name", "book_name", "hadith_number"):
+                         "collection_name", "book_name", "hadith_number", "arabic_number"):
             if not str(record.get(required, "")).strip():
                 raise SystemExit(f"{path.name}: {record.get('id')} missing {required}")
         if not record.get("topics"):
