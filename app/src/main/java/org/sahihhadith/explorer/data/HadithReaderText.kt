@@ -2,9 +2,9 @@ package org.sahihhadith.explorer.data
 
 /**
  * Reader text policy:
- * - Hinglish means the meaning/translation written naturally in Roman Urdu/Hindi.
- * - It is not a letter-by-letter Roman rendering of the Arabic original.
- * - Never silently substitute Arabic transliteration when Hinglish meaning is absent.
+ * - The primary Roman-script text is Hinglish transliteration of the Arabic matn.
+ * - Natural-language meanings are separate metadata and are not substituted for transliteration.
+ * - When no source transliteration exists, the reader uses a clearly labelled mechanical fallback.
  */
 data class HadithReaderText(
     val arabicOriginal: String,
