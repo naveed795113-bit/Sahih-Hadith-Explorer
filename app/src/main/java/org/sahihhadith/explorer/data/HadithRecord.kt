@@ -13,6 +13,16 @@ data class TranslationSet(
     val englishAttribution: String? = null
 )
 
+/** Source-provided phonetic renderings of the Arabic matn, kept distinct from meanings. */
+data class TransliterationSet(
+    val urdu: String? = null,
+    val hinglish: String? = null,
+    val english: String? = null,
+    val urduAttribution: String? = null,
+    val hinglishAttribution: String? = null,
+    val englishAttribution: String? = null
+)
+
 data class QuranReference(
     val surahNumber: Int,
     val surahName: String,
@@ -43,6 +53,7 @@ data class HadithRecord(
     val id: String,
     val arabicText: String,
     val hinglishTransliteration: String? = null,
+    val transliterations: TransliterationSet = TransliterationSet(),
     val translations: TranslationSet = TranslationSet(),
     val collectionName: String,
     val bookName: String,
