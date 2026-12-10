@@ -209,22 +209,23 @@ private fun DetailPlaceholder(title:String, context:String, saved:MutableList<St
 
 @Composable
 private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color, records:List<org.sahihhadith.explorer.data.HadithRecord>, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
-        Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
-        OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
-        Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
-        listOf("Arabic original","Hinglish transliteration","Urdu translation","Hinglish translation","English translation","Collection and Hadith number","Topic and subtopic").forEach { ListRow(it,"Included when verified records are imported",text,muted,surface){} }
-        Spacer(Modifier.height(12.dp))
-        val matches = remember(query, records) {
-            if (query.isBlank()) emptyList() else records.filter { record ->
-                listOfNotNull(record.arabicText, record.hinglishTransliteration, record.translations.hinglish,
-                    record.translations.urdu, record.translations.english, record.collectionName,
-                    record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "))
-                    .any { it.contains(query.trim(), ignoreCase = true) }
-            }.take(100)
+    val matches = remember(query, records) {
+        if (query.isBlank()) emptyList() else records.filter { record ->
+            listOfNotNull(record.arabicText, record.hinglishTransliteration, record.translations.hinglish,
+                record.translations.urdu, record.translations.english, record.collectionName,
+                record.bookName, record.hadithNumber, record.chapterName, record.topics.joinToString(" "))
+                .any { it.contains(query.trim(), ignoreCase = true) }
+        }.take(100)
+    }
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
+        item {
+            Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
+            OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
+            Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
+            Text("Arabic original • Hinglish pronunciation • Hinglish meaning • Urdu • English • collection • Hadith number • topic", color=muted, fontSize=12.sp)
+            if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the imported verified corpus.", color=muted, modifier=Modifier.padding(top=12.dp))
         }
-        if (query.isNotBlank() && matches.isEmpty()) Text("No matching record in the bundled verified corpus.", color=muted)
-        matches.forEach { record ->
+        items(matches, key={it.id}) { record ->
             Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable { onOpen(record) }, colors=CardDefaults.cardColors(containerColor=surface)) {
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
