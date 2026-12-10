@@ -11,7 +11,8 @@ data class HadithReaderText(
     val hinglishMeaning: String?,
     val urduMeaning: String?,
     val englishMeaning: String?,
-    val arabicPronunciationGuide: String?
+    val arabicPronunciationGuide: String?,
+    val pronunciationGenerated: Boolean
 )
 
 fun HadithRecord.readerText(): HadithReaderText = HadithReaderText(
@@ -20,4 +21,6 @@ fun HadithRecord.readerText(): HadithReaderText = HadithReaderText(
     urduMeaning = translations.urdu?.takeIf { it.isNotBlank() },
     englishMeaning = translations.english?.takeIf { it.isNotBlank() },
     arabicPronunciationGuide = hinglishTransliteration?.takeIf { it.isNotBlank() }
+        ?: ArabicHinglishTransliterator.transliterate(arabicText).takeIf { it.isNotBlank() },
+    pronunciationGenerated = hinglishTransliteration.isNullOrBlank()
 )
