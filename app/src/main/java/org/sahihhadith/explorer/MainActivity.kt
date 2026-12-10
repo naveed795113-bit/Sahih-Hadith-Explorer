@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -304,6 +305,7 @@ private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer
 @Composable
 private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord, isSaved:Boolean, text:Color, muted:Color, fontScale:Float, onBack:()->Unit, onSave:(org.sahihhadith.explorer.data.HadithRecord)->Unit) {
     val reader = record.readerText()
+    val uriHandler = LocalUriHandler.current
     LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
         item {
             Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=14.dp))
@@ -322,6 +324,8 @@ private fun HadithReaderScreen(record:org.sahihhadith.explorer.data.HadithRecord
             }
             Text("SOURCE",color=Gold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=20.dp))
             Text(record.sourceAttribution ?: "Source attribution not supplied",color=muted,modifier=Modifier.padding(top=6.dp))
+            record.textEdition?.let { Text("Edition: $it",color=muted,fontSize=11.sp,modifier=Modifier.padding(top=5.dp)) }
+            record.sourceUrl?.let { source -> Text("Open source edition",color=Forest,fontWeight=FontWeight.SemiBold,modifier=Modifier.clickable { uriHandler.openUri(source) }.padding(top=8.dp)) }
             Button(onClick={onSave(record)},modifier=Modifier.fillMaxWidth().padding(top=20.dp)) { Text(if(isSaved) "Remove bookmark" else "Save narration") }
         }
     }
