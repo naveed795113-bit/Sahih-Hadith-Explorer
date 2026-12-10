@@ -57,6 +57,34 @@ def convert(book_file, collection):
     source = fetch(book_file)
     metadata = source.get("metadata") or {}
     sections = metadata.get("sections") or {}
+    section_details = metadata.get("section_details") or {}
+
+    def section_title(book_no, hadith_no):
+        key = str(book_no or "")
+        title = sections.get(key) if isinstance(sections, dict) else None
+        if title:
+            return str(title)
+        if isinstance(sections, list):
+            try:
+                index = int(key)
+                if 0 <= index < len(sections) and sections[index]:
+                    return str(sections[index])
+                if 1 <= index <= len(sections) and sections[index - 1]:
+                    return str(sections[index - 1])
+            except (TypeError, ValueError):
+                pass
+        try:
+            n = float(hadith_no)
+            detail_items = section_details.items() if isinstance(section_details, dict) else enumerate(section_details)
+            for section_id, detail in detail_items:
+                first = detail.get("hadithnumber_first")
+                last = detail.get("hadithnumber_last")
+                if first is not None and last is not None and float(first) <= n <= float(last):
+                    return str(sections.get(str(section_id)) or sections.get(section_id) or "")
+        except (TypeError, ValueError, AttributeError):
+            pass
+        return ""
+
     records = []
     for row in source.get("hadiths") or []:
         arabic = str(row.get("text") or "").strip()
@@ -65,7 +93,9 @@ def convert(book_file, collection):
             continue
         ref = row.get("reference") or {}
         book_no = str(ref.get("book") or "")
-        book_name = str(sections.get(book_no) or ("Introduction" if book_no == "0" else f"Book {book_no or 'unspecified'}"))
+        book_name = section_title(book_no, number)
+        if not book_name:
+            book_name = "Introduction" if book_no == "0" else f"Book {book_no or 'unspecified'}"
         grades = []
         for opinion in row.get("grades") or []:
             grade = normalize_grade(opinion.get("grade"))
