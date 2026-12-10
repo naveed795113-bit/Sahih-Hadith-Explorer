@@ -2,6 +2,9 @@ name: Check Hadith source availability
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rasikh-source-check.yml'
 
 jobs:
   inspect-source:
