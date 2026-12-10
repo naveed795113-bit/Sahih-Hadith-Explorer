@@ -152,8 +152,13 @@ def normalize_grade(value):
     # silently promoted to Sahih; "Sahih li-ghairihi" remains in Sahih.
     if "mawdu" in compact or "fabricat" in compact:
         return "MAWDU"
-    if any(term in compact for term in ("daif", "da'if", "daeef", "da'eef", "weak", "very weak")):
+    if any(term in compact for term in ("daif", "da'if", "daeef", "da'eef", "weak", "very weak", "munkar")):
         return "DAIF"
+    # A Sahih chain for a Mawquf, Maqtu, Mursal or Shadh report does not
+    # make it a Sahih Prophetic narration. Keep the source wording, but do
+    # not promote these report types into the app's Sahih Hadith section.
+    if any(term in compact for term in ("mauquf", "mawquf", "maqtu", "mursal", "shadh")):
+        return "UNVERIFIED"
     if "hasan" in compact or "good" in compact:
         return "HASAN"
     if "sahih" in compact or "authentic" in compact:
