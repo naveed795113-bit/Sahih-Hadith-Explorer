@@ -1,6 +1,6 @@
 # Sahih Hadith Explorer
 
-Native Android Hadith research app built with Kotlin and Jetpack Compose. The reader prioritizes Arabic original and Hinglish transliteration, with source citations and attributed scholarly grading.
+Native Android Hadith research app (version 1.1.0) built with Kotlin and Jetpack Compose. The reader prioritizes Arabic original and Hinglish transliteration, with source citations and attributed scholarly grading.
 
 ## Current application foundation
 - Topic catalogue with Salah and other major subjects and subtopics.
@@ -35,7 +35,7 @@ Every record and translation must retain its own source/credit line. Grade opini
 See [docs/CORPUS_SOURCE_AUDIT.md](docs/CORPUS_SOURCE_AUDIT.md) for the source-by-source licensing and Hinglish coverage assessment. The current research did not identify a complete redistribution-cleared Arabic-to-Hinglish phonetic corpus. The build therefore uses public-domain Arabic source texts and labels generated pronunciation as unverified.
 
 ## Build
-GitHub Actions builds both debug and installable release APK variants with Java 17. The CI release APK is signed with the Android debug key for device testing only; configure a private production keystore before publishing to Google Play. Open the repository in Android Studio to build and run on a device.
+GitHub Actions builds both debug and installable release APK variants with Java 17, verifies their signatures and bundled corpus, and runs an Android emulator startup/topic-navigation smoke test. The CI release APK is signed with the Android debug key for device testing only; configure a private production keystore before publishing to Google Play. Open the repository in Android Studio to build and run on a device.
 
 ## Technology
 Kotlin • Jetpack Compose • Material 3 • Android Gradle Plugin 8.7.3
