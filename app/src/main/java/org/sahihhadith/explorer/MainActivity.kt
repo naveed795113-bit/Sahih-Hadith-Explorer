@@ -252,6 +252,8 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                     Text(record.translations.hinglish ?: "Natural Hinglish meaning not supplied.", color=text, modifier=Modifier.padding(top=8.dp))
                     record.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                     Text("${record.collectionName} • ${record.bookName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+            record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
+                    record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                     Text(record.gradingOpinions.joinToString { "${it.grade} — ${it.scholarOrAuthority}" }, color=Gold, fontSize=11.sp)
                 }
             }
@@ -324,6 +326,7 @@ private fun QuranScreen(text:Color, muted:Color, surface:Color, records:List<org
                     ref.translations.hinglish?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
                     ref.translations.hinglishAttribution?.let { Text("Translation: $it", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=4.dp)) }
                     Text("${record.collectionName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+                    record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                 }
             }
         }
