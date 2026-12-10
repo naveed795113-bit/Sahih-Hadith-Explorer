@@ -1,20 +1,21 @@
 package org.sahihhadith.explorer.data
 
 /**
- * Offline Arabic-script reading aid for records whose source does not provide
- * an approved Roman transliteration. This is a mechanical letter/harakat
- * rendering, not a scholarly tajwid or recitation guide.
+ * Arabic-to-Roman Urdu/Hinglish reading aid.
+ * Uses familiar South Asian spellings (aa, ee, oo, kh, gh, sh, ch, q).
+ * Arabic without vowel marks does not encode short vowels, so this fallback
+ * is an approximation and is not a scholar-reviewed recitation guide.
  */
 object ArabicHinglishTransliterator {
-    private val letters = mapOf(
-        'ء' to "'", 'آ' to "aa", 'أ' to "'", 'ؤ' to "'", 'إ' to "'", 'ئ' to "'",
-        'ا' to "a", 'ٱ' to "a", 'ۥ' to "u", 'ۦ' to "i", 'ب' to "b", 'ت' to "t", 'ث' to "th", 'ج' to "j",
-        'ح' to "h", 'خ' to "kh", 'د' to "d", 'ذ' to "z", 'ر' to "r",
-        'ز' to "z", 'س' to "s", 'ش' to "sh", 'ص' to "s", 'ض' to "z",
-        'ط' to "t", 'ظ' to "z", 'ع' to "'", 'غ' to "gh", 'ف' to "f",
-        'ق' to "q", 'ك' to "k", 'ل' to "l", 'م' to "m", 'ن' to "n",
-        'ه' to "h", 'و' to "w", 'ى' to "a", 'ي' to "y", 'ة' to "h",
-        'پ' to "p", 'چ' to "ch", 'ژ' to "zh", 'گ' to "g"
+    private val consonants = mapOf(
+        'ء' to "'", 'أ' to "'", 'إ' to "'", 'ؤ' to "'", 'ئ' to "'",
+        'ب' to "b", 'ت' to "t", 'ث' to "s", 'ج' to "j", 'ح' to "h",
+        'خ' to "kh", 'د' to "d", 'ذ' to "z", 'ر' to "r", 'ز' to "z",
+        'س' to "s", 'ش' to "sh", 'ص' to "s", 'ض' to "z", 'ط' to "t",
+        'ظ' to "z", 'ع' to "‘", 'غ' to "gh", 'ف' to "f", 'ق' to "q",
+        'ك' to "k", 'ل' to "l", 'م' to "m", 'ن' to "n", 'ه' to "h",
+        'و' to "w", 'ي' to "y", 'پ' to "p", 'چ' to "ch", 'ژ' to "zh",
+        'گ' to "g"
     )
 
     private const val FATHA = '\u064E'
@@ -25,66 +26,82 @@ object ArabicHinglishTransliterator {
     private const val KASRATAN = '\u064D'
     private const val SHADDA = '\u0651'
     private const val SUKUN = '\u0652'
+    private const val DAGGER_ALIF = '\u0670'
 
     fun transliterate(arabic: String): String {
-        val out = StringBuilder()
-        var previousBase: Char? = null
-        var previousShortVowel: Char? = null
+        val out = StringBuilder(arabic.length * 2)
+        var previousVowel: Char? = null
         var previousWasFathatan = false
-        var index = 0
-        while (index < arabic.length) {
+        var lastConsonant = ""
+
+        fun appendLongVowel(value: String, shortVowel: Char) {
+            if (previousVowel == shortVowel && out.isNotEmpty()) out.setLength(out.length - 1)
+            out.append(value)
+            previousVowel = null
+            previousWasFathatan = false
+        }
+
+        for (index in arabic.indices) {
             val ch = arabic[index]
-            when {
-                ch == SHADDA -> {
-                    val base = previousBase
-                    if (base != null) out.append(letters[base] ?: "")
+            when (ch) {
+                FATHA -> { out.append('a'); previousVowel = FATHA; previousWasFathatan = false }
+                DAMMA -> { out.append('u'); previousVowel = DAMMA; previousWasFathatan = false }
+                KASRA -> { out.append('i'); previousVowel = KASRA; previousWasFathatan = false }
+                FATHATAN -> { out.append("an"); previousVowel = null; previousWasFathatan = true }
+                DAMMATAN -> { out.append("un"); previousVowel = null; previousWasFathatan = false }
+                KASRATAN -> { out.append("in"); previousVowel = null; previousWasFathatan = false }
+                SHADDA -> if (lastConsonant.isNotEmpty()) out.append(lastConsonant)
+                SUKUN, '\u0640' -> Unit
+                DAGGER_ALIF -> appendLongVowel("aa", FATHA)
+                'ا', 'آ', 'ٱ' -> {
+                    if (ch == 'آ' || ch == 'ٱ' || previousVowel == FATHA) {
+                        if (!previousWasFathatan) appendLongVowel("aa", FATHA)
+                    } else if (previousVowel == null && out.isEmpty()) out.append('a')
+                    else if (!previousWasFathatan) out.append('a')
+                    previousVowel = null
+                    previousWasFathatan = false
+                    lastConsonant = ""
                 }
-                ch == FATHA -> { out.append('a'); previousShortVowel = FATHA; previousWasFathatan = false }
-                ch == DAMMA -> { out.append('u'); previousShortVowel = DAMMA; previousWasFathatan = false }
-                ch == KASRA -> { out.append('i'); previousShortVowel = KASRA; previousWasFathatan = false }
-                ch == FATHATAN -> { out.append("an"); previousShortVowel = null; previousWasFathatan = true }
-                ch == DAMMATAN -> { out.append("un"); previousShortVowel = null; previousWasFathatan = false }
-                ch == KASRATAN -> { out.append("in"); previousShortVowel = null; previousWasFathatan = false }
-                ch == SUKUN || ch == '\u0640' || ch in '\u0640'..'\u065F' || ch == '\u200E' || ch == '\u200F' -> Unit
-                ch == 'ا' && previousBase != null -> {
-                    if (!previousWasFathatan) {
-                        if (previousShortVowel == FATHA && out.isNotEmpty()) out.setLength(out.length - 1)
-                        out.append("aa")
+                'و' -> {
+                    if (previousVowel == DAMMA) appendLongVowel("oo", DAMMA)
+                    else { out.append('w'); previousVowel = null; previousWasFathatan = false; lastConsonant = "w" }
+                }
+                'ي', 'ى' -> {
+                    if (ch == 'ى') { out.append('a'); previousVowel = null }
+                    else if (previousVowel == KASRA) appendLongVowel("ee", KASRA)
+                    else { out.append('y'); previousVowel = null; lastConsonant = "y" }
+                    previousWasFathatan = false
+                }
+                'ة' -> {
+                    val isWordEnd = index == arabic.lastIndex || arabic[index + 1].isWhitespace() ||
+                        arabic[index + 1] in "،؛؟.,:()[]{}"
+                    out.append(if (isWordEnd) "ah" else "t")
+                    previousVowel = null
+                    previousWasFathatan = false
+                    lastConsonant = if (isWordEnd) "h" else "t"
+                }
+                else -> {
+                    val mapped = consonants[ch]
+                    when {
+                        mapped != null -> {
+                            out.append(mapped)
+                            lastConsonant = mapped
+                            previousVowel = null
+                            previousWasFathatan = false
+                        }
+                        ch.isWhitespace() || ch in "،؛؟.,:()[]{}" -> {
+                            out.append(ch)
+                            previousVowel = null
+                            previousWasFathatan = false
+                            lastConsonant = ""
+                        }
+                        ch.isDigit() -> out.append(ch)
+                        ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' ||
+                            ch in '\u08A0'..'\u08FF' || ch in '\u0640'..'\u065F' -> Unit
+                        else -> out.append(ch)
                     }
-                    previousShortVowel = null
-                    previousWasFathatan = false
                 }
-                ch == 'و' && previousBase != null -> {
-                    if (previousShortVowel == DAMMA && out.isNotEmpty()) {
-                        out.setLength(out.length - 1)
-                        out.append("oo")
-                    } else out.append('w')
-                    previousShortVowel = null
-                    previousWasFathatan = false
-                }
-                ch == 'ي' && previousBase != null -> {
-                    if (previousShortVowel == KASRA && out.isNotEmpty()) {
-                        out.setLength(out.length - 1)
-                        out.append("ee")
-                    } else out.append('y')
-                    previousShortVowel = null
-                    previousWasFathatan = false
-                }
-                letters.containsKey(ch) -> {
-                    out.append(letters.getValue(ch))
-                    previousBase = ch
-                    previousShortVowel = null
-                    previousWasFathatan = false
-                }
-                ch.isWhitespace() || ch in "،؛؟.,:()[]{}" -> {
-                    out.append(ch)
-                    previousBase = null
-                    previousShortVowel = null
-                }
-                ch.isDigit() -> out.append(ch)
-                else -> out.append(ch)
             }
-            index++
         }
         return out.toString().replace(Regex("\\s+"), " ").trim()
     }
