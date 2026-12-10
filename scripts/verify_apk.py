@@ -79,6 +79,9 @@ def inspect_apk(path):
                 raise SystemExit(f"{path.name}: grading opinion has no authority")
             grade_counts[grade] += 1
 
+    if topic_count != len(records) or subject_count + other_count != len(records):
+        raise SystemExit(f"{path.name}: some records are not assigned to a subject or source-chapter group")
+
     return {
         "file": path.name,
         "records": len(records),
