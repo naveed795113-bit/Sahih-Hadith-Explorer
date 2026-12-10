@@ -67,8 +67,8 @@ private fun SahihHadithApp(context: Context) {
             },
             bottomBar = {
                 NavigationBar(containerColor=surface) {
-                    val tabs = listOf("Home","Topics","Search","Quran","Saved")
-                    val icons = listOf(Icons.Default.Home,Icons.Default.MenuBook,Icons.Default.Search,Icons.Default.AutoStories,Icons.Default.Bookmarks)
+                    val tabs = listOf("Home","Topics","Search","Quran","Saved","Settings")
+                    val icons = listOf(Icons.Default.Home,Icons.Default.MenuBook,Icons.Default.Search,Icons.Default.AutoStories,Icons.Default.Bookmarks,Icons.Default.Settings)
                     tabs.forEachIndexed { i, label ->
                         NavigationBarItem(selected=tab==label, onClick={ tab=label; selectedTopic=null; selectedSubtopic=null; selectedGrade=null; selectedCollection=null }, icon={ Icon(icons[i], contentDescription=label) }, label={ Text(label, fontSize=10.sp) })
                     }
@@ -84,7 +84,7 @@ private fun SahihHadithApp(context: Context) {
                     "Topics" -> TopicScreen(text, muted, surface) { selectedTopic=it }
                     "Search" -> SearchScreen(query, {query=it}, text, muted, surface)
                     "Quran" -> QuranScreen(text, muted, surface)
-                    "Saved" -> SavedScreen(saved, text, muted) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
+                    "Saved" -> SavedScreen(saved, text, muted, surface) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
@@ -186,11 +186,11 @@ private fun QuranScreen(text:Color, muted:Color, surface:Color) {
 }
 
 @Composable
-private fun SavedScreen(saved:List<String>, text:Color, muted:Color, onRemove:(String)->Unit) {
+private fun SavedScreen(saved:List<String>, text:Color, muted:Color, surface:Color, onRemove:(String)->Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Text("Saved narrations", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
         if(saved.isEmpty()) Text("Your bookmarks will appear here. Save a narration from its reading screen.", color=muted, modifier=Modifier.padding(top=12.dp))
-        else saved.forEach { id -> ListRow(id,"Saved item",text,muted,Color.White){onRemove(id)} }
+        else saved.forEach { id -> ListRow(id,"Saved item",text,muted,surface){onRemove(id)} }
     }
 }
 
