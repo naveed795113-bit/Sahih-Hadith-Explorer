@@ -157,7 +157,7 @@ def normalize_grade(value):
     # A Sahih chain for a Mawquf, Maqtu, Mursal or Shadh report does not
     # make it a Sahih Prophetic narration. Keep the source wording, but do
     # not promote these report types into the app's Sahih Hadith section.
-    if any(term in compact for term in ("mauquf", "mawquf", "maqtu", "mursal", "shadh")):
+    if any(term in compact for term in ("mauquf", "mawquf", "muquf", "maqtu", "mursal", "shadh")):
         return "UNVERIFIED"
     if "hasan" in compact or "good" in compact:
         return "HASAN"
