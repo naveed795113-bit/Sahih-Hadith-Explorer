@@ -213,7 +213,7 @@ private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: In
 @Composable
 private fun TopicScreen(text:Color, muted:Color, surface:Color, onSelect:(String)->Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
-        item { Text("Explore by topic", color=text, fontSize=24.sp, fontWeight=FontWeight.Bold); Text("Each topic groups narrations from all supported collections.", color=muted, modifier=Modifier.padding(bottom=12.dp)) }
+        item { Text("Explore by topic", color=text, fontSize=24.sp, fontWeight=FontWeight.Bold); Text("Browse Sahih narrations across supported collections by subject or original chapter.", color=muted, modifier=Modifier.padding(bottom=12.dp)) }
         items(TopicCatalog.topics) { topic -> ListRow(topic.title, if (topic.id == "other") "Browse remaining chapters by original source headings" else topic.subtitle + " • subject subtopics and source chapters", text, muted, surface) { onSelect(topic.id) } }
     }
 }
@@ -238,7 +238,7 @@ private fun TopicDetail(id:String, records:List<org.sahihhadith.explorer.data.Ha
             Text("SUBTOPICS AND SOURCE CHAPTERS", color=Gold, fontWeight=FontWeight.Bold)
         }
         items(subtopics) { sub -> ListRow(sub, "Open matching narrations", text, muted, surface) { onSubtopic(sub) } }
-        item { Text("Subject subtopics are followed by source chapter headings so imported narrations remain browsable even when a chapter has no narrower topic tag.", color=muted, modifier=Modifier.padding(12.dp)) }
+        item { Text("Subject subtopics are followed by original source chapter headings so Sahih narrations remain browsable even when a chapter has no narrower topic tag.", color=muted, modifier=Modifier.padding(12.dp)) }
     }
 }
 
