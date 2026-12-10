@@ -47,6 +47,7 @@ data class HadithRecord(
     val collectionName: String,
     val bookName: String,
     val hadithNumber: String,
+    val arabicNumber: String? = null,
     val chapterName: String? = null,
     val topics: List<String> = emptyList(),
     val gradingOpinions: List<GradingOpinion>,
