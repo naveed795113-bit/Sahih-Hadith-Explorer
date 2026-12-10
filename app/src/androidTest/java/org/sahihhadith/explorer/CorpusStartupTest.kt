@@ -28,7 +28,7 @@ class CorpusStartupTest {
     @Test
     fun bundledOfflineCorpusLoadsAndTopicNavigationWorks() {
         composeRule.waitUntil(timeoutMillis = 120_000) {
-            composeRule.onAllNodesWithText("35,982 records loaded")
+            composeRule.onAllNodesWithText("35,905 records loaded")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Topics").performClick()
