@@ -7,7 +7,10 @@ enum class HadithGrade {
 data class TranslationSet(
     val urdu: String? = null,
     val hinglish: String? = null,
-    val english: String? = null
+    val english: String? = null,
+    val urduAttribution: String? = null,
+    val hinglishAttribution: String? = null,
+    val englishAttribution: String? = null
 )
 
 data class QuranReference(
@@ -49,7 +52,8 @@ data class HadithRecord(
     val gradingOpinions: List<GradingOpinion>,
     val quranReferences: List<QuranReference> = emptyList(),
     val sourceUrl: String? = null,
-    val textEdition: String? = null
+    val textEdition: String? = null,
+    val sourceAttribution: String? = null
 ) {
     init {
         require(id.isNotBlank())
@@ -58,9 +62,6 @@ data class HadithRecord(
         require(gradingOpinions.isNotEmpty()) { "At least one attributed grading is required." }
     }
 
-    /**
-     * A record belongs in a grade filter only when an attributed grading supports it.
-     * Disputed opinions remain attached to the record and should be shown to readers.
-     */
+    /** A record matches a grade only when an attributed grading supports it. */
     fun hasGrade(grade: HadithGrade): Boolean = gradingOpinions.any { it.grade == grade }
 }
