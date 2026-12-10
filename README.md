@@ -13,11 +13,11 @@ Native Android Hadith research app built with Kotlin and Jetpack Compose. The in
 No complete verified Hadith corpus is currently bundled. The app must not claim that all Sahih narrations are present until a source-by-source import and validation is finished. No narration, grade, Quran link or Hinglish rendering is fabricated to make the catalogue look populated.
 
 ## Corpus import format (schema version 1)
-A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. A syntactically valid empty starter file is provided at `docs/hadith-corpus-template.json`; replace the dataset ID and populate it only with records whose text, grading, translation and redistribution rights have been checked. Each record requires:
+A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. A syntactically valid empty starter file is provided at `docs/hadith-corpus-template.json`; replace the dataset ID and populate it only with records whose text, translation and redistribution rights have been checked; any supplied grading must be source-attributed. Each record requires:
 - `id`, `arabic_text`, `hinglish_transliteration` (pronunciation in Roman Urdu/Hinglish), and `source_attribution`.
 - `collection_name`, `book_name`, and `hadith_number`.
 - `translations.hinglish` (natural Hinglish meaning) and `translations.hinglish_attribution`.
-- One or more `grading_opinions`, each with `grade` and `scholar_or_authority`. Allowed grade values: `SAHIH`, `HASAN`, `DAIF`, `MAWDU`, `UNVERIFIED`.
+- Optional `grading_opinions`, each with `grade` and `scholar_or_authority`. Allowed grade values: `SAHIH`, `HASAN`, `DAIF`, `MAWDU`, `UNVERIFIED`. If the source provides no grading, omit the array or leave it empty; the app places that record in **Unverified** and never infers a grade.
 - Optional Urdu/English translations and their attribution, topic IDs, source URL, edition, chapter and Quran references.
 
 Each Quran reference uses `surah_number`, `surah_name`, `ayah_start`, optional `ayah_end`, and `relationship` (`DIRECT_QUOTATION` or `RELATED_THEME`). Text is retained as supplied. Invalid records are rejected with an index and reason; duplicate IDs are rejected; missing Hinglish is never auto-transliterated or machine-filled. The app's Settings screen imports this JSON from device storage and keeps it offline on that device.
