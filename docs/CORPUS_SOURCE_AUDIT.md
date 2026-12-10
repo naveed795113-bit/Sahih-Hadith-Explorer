@@ -47,6 +47,22 @@ References:
 
 This makes Rasikh a promising source for an attributed Arabic/English offline base, not a complete Hinglish dataset. Its terms also require credit to Rasikh itself and the individual source/translator credits; grades must be shown with the named grader and must not be presented as Rasikh's own verdict. The API terms also prohibit republishing Rasikh's text as the app's own API or download dataset. The app may display/cache the source data under the stated conditions; it must not redistribute the source corpus as a standalone dataset.
 
+## Jami'ul Ilm — strongest Roman-Urdu candidate, permission still unconfirmed
+
+The current Jami'ul Ilm Hadith site advertises six parallel editions for the major collections: Arabic, Urdu, Aasan Hindi, Formal Hindi, Latin/Roman Urdu, and English. Its Bukhari reader exposes a Roman-Urdu text for Bukhari #1 and names Maulana Muhammad Dawood Raaz as translator. Its API page advertises 22 collections and 112 editions, and shows JSON endpoints such as `/api/hadith-api/editions/ara-bukhari/1.json`. The Roman-Urdu text is a natural Roman-Urdu rendering of the narration/translation, not an Arabic-letter pronunciation guide; it may be the closest existing source for the app's Roman-Urdu/Hinglish reader field.
+
+Important limitations:
+- The public pages call the API free/open, but the pages reviewed do not state a clear licence granting redistribution or offline bundling of the Roman-Urdu text and its underlying translation editions.
+- Free API access is not the same as permission to copy the database into an APK. Do not import or bundle it until Jami'ul Ilm confirms the exact licence, rights-holder/translator provenance, attribution requirements, and offline-cache/redistribution permission in writing.
+- Verify each edition's completeness, exact text, numbering, source, and grading independently. Do not treat the site's aggregate counts or grade claims as proof that every entry meets the app's scope.
+- The displayed Bukhari sample and the Mishkat sample establish that Roman-Urdu content exists on the site, but do not prove that every one of the 22 collections has a complete Roman-Urdu edition.
+
+References:
+- Hadith API overview: https://jamiulilm.com/api/hadith-api/
+- API directory: https://jamiulilm.com/api/
+- Bukhari #1 with Roman-Urdu text: https://jamiulilm.com/hadith/bukhari/1/
+- Mishkat #13 with Roman-Urdu transliteration: https://jamiulilm.com/hadith/mishkat/13/
+
 ## Hinglish requirement
 
 No source verified in this audit supplies a complete, source-attributed, redistribution-cleared Hinglish pronunciation and natural Hinglish meaning for all target narrations. General Roman-Urdu language corpora are not Hadith translations and must not be used to manufacture religious text.
