@@ -39,7 +39,13 @@ object HadithCorpusImporter {
                 rejected += "records[$index] (${item.optString("id", "unknown")}): ${error.message ?: "invalid record"}"
             }
         }
-        return ImportResult(accepted, rejected, datasetId)
+        val unique = mutableListOf<HadithRecord>()
+        val seenIds = mutableSetOf<String>()
+        accepted.forEach { record ->
+            if (seenIds.add(record.id)) unique += record
+            else rejected += "duplicate id: " + record.id + " — duplicate record rejected"
+        }
+        return ImportResult(unique, rejected, datasetId)
     }
 
     private fun parseRecord(item: JSONObject): HadithRecord {
@@ -51,6 +57,9 @@ object HadithCorpusImporter {
             ?: throw IllegalArgumentException("translations object is required.")
         val hinglishMeaning = translationsJson.requiredString("hinglish")
         val hinglishCredit = translationsJson.requiredString("hinglish_attribution")
+        require(!hinglishMeaning.equals(pronunciation, ignoreCase = true)) {
+            "translations.hinglish must be a natural Hinglish meaning, not a copy of Arabic pronunciation."
+        }
         val gradingJson = item.optJSONArray("grading_opinions")
             ?: throw IllegalArgumentException("grading_opinions array is required.")
         val gradings = (0 until gradingJson.length()).map { index ->
