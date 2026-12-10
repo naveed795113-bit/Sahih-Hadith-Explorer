@@ -284,11 +284,6 @@ private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted
                 Column(Modifier.padding(14.dp)) {
                     Text(record.arabicText, color=text, fontSize=20.sp)
                     Text("HINGLISH TRANSLITERATION", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=8.dp)); Text(record.hinglishTransliteration ?: org.sahihhadith.explorer.data.ArabicHinglishTransliterator.transliterate(record.arabicText), color=text, modifier=Modifier.padding(top=3.dp))
-            record.translations.hinglish?.takeIf { it.isNotBlank() }?.let { meaning ->
-                Text("HINGLISH MEANING", color=Gold, fontWeight=FontWeight.Bold, fontSize=10.sp, modifier=Modifier.padding(top=9.dp))
-                Text(meaning, color=text, modifier=Modifier.padding(top=3.dp))
-                record.translations.hinglishAttribution?.let { Text("Meaning source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
-            }
                     Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
             record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
 
@@ -321,7 +316,7 @@ private fun HadithCard(record:org.sahihhadith.explorer.data.HadithRecord, text:C
 private fun HadithListScreen(title:String, records:List<org.sahihhadith.explorer.data.HadithRecord>, text:Color, muted:Color, surface:Color, fontScale:Float, onOpen:(org.sahihhadith.explorer.data.HadithRecord)->Unit, onBack:()->Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item { Text("‹ Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=12.dp)); Text(title, color=text, fontSize=(24*fontScale).sp, fontWeight=FontWeight.Bold); Text("${records.size} imported records", color=muted) }
-        if(records.isEmpty()) item { Text("No verified narrations are currently loaded. Hadith text, grades and Hinglish transliterations are shown separately from meanings.", color=muted, modifier=Modifier.padding(top=14.dp)) }
+        if(records.isEmpty()) item { Text("No verified Sahih narrations are currently loaded for this topic.", color=muted, modifier=Modifier.padding(top=14.dp)) }
         items(records, key={it.id}) { record -> HadithCard(record,text,muted,surface){onOpen(record)} }
     }
 }
