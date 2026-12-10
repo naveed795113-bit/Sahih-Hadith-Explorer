@@ -1,14 +1,15 @@
 package org.sahihhadith.explorer
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -17,67 +18,208 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.sahihhadith.explorer.data.TopicCatalog
 
-private val Green = Color(0xFF123C32)
+private val Forest = Color(0xFF123C32)
 private val Gold = Color(0xFFC5A45D)
-private val Cream = Color(0xFFF7F4EC)
+private val Paper = Color(0xFFF6F3EA)
+private val Ink = Color(0xFF202923)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { HadithExplorer() }
+        setContent { SahihHadithApp(applicationContext) }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HadithExplorer() {
+private fun SahihHadithApp(context: Context) {
+    val prefs = remember { context.getSharedPreferences("reader_settings", Context.MODE_PRIVATE) }
+    var dark by remember { mutableStateOf(prefs.getBoolean("dark", false)) }
+    var fontScale by remember { mutableFloatStateOf(prefs.getFloat("font", 1f)) }
     var tab by remember { mutableStateOf("Home") }
-    var search by remember { mutableStateOf("") }
-    val topics = listOf("Prayer (Salah)", "Purification", "Faith (Iman)", "Fasting", "Zakat", "Hajj", "Quran", "Dua", "Character", "Marriage & Family", "Business & Trade", "Death & Hereafter")
-    val grades = listOf("Sahih" to "Authentic narrations", "Hasan" to "Good narrations", "Da'if" to "Weak narrations", "Mawdu" to "Fabricated narrations")
-    MaterialTheme(colorScheme = lightColorScheme(primary=Green, secondary=Gold, background=Cream, surface=Color.White)) {
+    var query by remember { mutableStateOf("") }
+    var selectedTopic by remember { mutableStateOf<String?>(null) }
+    var selectedSubtopic by remember { mutableStateOf<String?>(null) }
+    var selectedGrade by remember { mutableStateOf<String?>(null) }
+    var selectedCollection by remember { mutableStateOf<String?>(null) }
+    val saved = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("saved", emptySet()) ?: emptySet()) } }
+    val bg = if (dark) Color(0xFF101B18) else Paper
+    val surface = if (dark) Color(0xFF1B2A25) else Color.White
+    val text = if (dark) Color(0xFFF2F0E8) else Ink
+    val muted = if (dark) Color(0xFFB8C3BC) else Color(0xFF69736D)
+
+    MaterialTheme(colorScheme = if (dark) darkColorScheme(primary=Color(0xFF9CC7A9), secondary=Gold, background=bg, surface=surface) else lightColorScheme(primary=Forest, secondary=Gold, background=bg, surface=surface)) {
         Scaffold(
-            containerColor = Cream,
-            topBar = { TopAppBar(title={ Column { Text("SAHIH HADITH", fontWeight=FontWeight.Bold, letterSpacing=1.4.sp); Text("Explore with references", fontSize=11.sp, color=Gold) } }, colors=TopAppBarDefaults.topAppBarColors(containerColor=Green, titleContentColor=Color.White)) },
+            containerColor = bg,
+            topBar = {
+                TopAppBar(
+                    title = { Column {
+                        Text("SAHIH HADITH EXPLORER", fontWeight=FontWeight.Bold, letterSpacing=1.sp, fontSize=16.sp)
+                        Text("Topic-wise • Source-first • Offline-ready", fontSize=10.sp, color=Gold)
+                    } },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor=Forest, titleContentColor=Color.White)
+                )
+            },
             bottomBar = {
-                NavigationBar(containerColor=Color.White) {
-                    listOf("Home","Hadith","Search","Saved").forEach { item ->
-                        val icon = when(item) { "Home"->Icons.Default.Home; "Hadith"->Icons.Default.MenuBook; "Search"->Icons.Default.Search; else->Icons.Default.Bookmarks }
-                        NavigationBarItem(selected=tab==item,onClick={tab=item},icon={Icon(icon,contentDescription=item)},label={Text(item)})
+                NavigationBar(containerColor=surface) {
+                    val tabs = listOf("Home","Topics","Search","Quran","Saved")
+                    val icons = listOf(Icons.Default.Home,Icons.Default.MenuBook,Icons.Default.Search,Icons.Default.AutoStories,Icons.Default.Bookmarks)
+                    tabs.forEachIndexed { i, label ->
+                        NavigationBarItem(selected=tab==label, onClick={ tab=label; selectedTopic=null; selectedSubtopic=null; selectedGrade=null; selectedCollection=null }, icon={ Icon(icons[i], contentDescription=label) }, label={ Text(label, fontSize=10.sp) })
                     }
                 }
             }
-        ) { pad ->
-            when(tab) {
-                "Search" -> Column(Modifier.fillMaxSize().padding(pad).padding(20.dp)) {
-                    Text("Search Hadith",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Green)
-                    OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),label={Text("Topic, keyword, collection or number")},singleLine=true)
-                    Text("Search will include all imported languages and source references.",Modifier.padding(top=12.dp),color=Color.Gray)
-                }
-                "Saved" -> Box(Modifier.fillMaxSize().padding(pad),contentAlignment=Alignment.Center) { Text("Your bookmarked narrations will appear here.") }
-                "Hadith" -> LazyColumn(Modifier.fillMaxSize().padding(pad).padding(18.dp)) {
-                    item { Text("Hadith Library",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Green); Text("Authenticity categories",color=Color.Gray) }
-                    items(grades.size) { i -> val (name,desc)=grades[i]; Card(Modifier.fillMaxWidth().padding(vertical=6.dp),colors=CardDefaults.cardColors(containerColor=Color.White)) { Column(Modifier.padding(16.dp)) { Text(name,fontWeight=FontWeight.Bold,color=Green,fontSize=18.sp); Text(desc,color=Color.Gray); Text("Awaiting verified corpus import",color=Gold,fontSize=12.sp) } } }
-                    item { Spacer(Modifier.height(12.dp)); Text("Collections",fontWeight=FontWeight.Bold,color=Green,fontSize=19.sp) }
-                    items(listOf("Sahih al-Bukhari","Sahih Muslim","Sunan Abu Dawud","Jami' at-Tirmidhi","Sunan an-Nasa'i","Sunan Ibn Majah").size) { i -> Text("•  "+listOf("Sahih al-Bukhari","Sahih Muslim","Sunan Abu Dawud","Jami' at-Tirmidhi","Sunan an-Nasa'i","Sunan Ibn Majah")[i],Modifier.padding(vertical=7.dp)) }
-                }
-                else -> LazyColumn(Modifier.fillMaxSize().padding(pad).padding(horizontal=18.dp)) {
-                    item {
-                        Spacer(Modifier.height(20.dp))
-                        Text("Assalamu Alaikum",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Green)
-                        Text("Explore narrations by subject and authenticity.",color=Color.Gray)
-                        Spacer(Modifier.height(18.dp))
-                        Card(colors=CardDefaults.cardColors(containerColor=Green),shape=RoundedCornerShape(20.dp)) { Column(Modifier.padding(20.dp)) { Text("Knowledge with source transparency",color=Gold,fontWeight=FontWeight.Bold); Spacer(Modifier.height(8.dp)); Text("Read Arabic originals, compare translations and verify every source and grading.",color=Color.White); Text("Browse Hadith  →",Modifier.clickable{tab="Hadith"}.padding(top=14.dp),color=Color.White,fontWeight=FontWeight.Bold) } }
-                        Spacer(Modifier.height(22.dp)); Text("AUTHENTICITY SECTIONS",fontWeight=FontWeight.Bold,color=Green,letterSpacing=1.sp)
-                    }
-                    items(grades.size) { i -> Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable{tab="Hadith"},colors=CardDefaults.cardColors(containerColor=Color.White)) { Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically) { Text(grades[i].first.take(1),color=Gold,fontSize=22.sp,fontWeight=FontWeight.Bold); Spacer(Modifier.width(14.dp)); Column { Text(grades[i].first,color=Green,fontWeight=FontWeight.Bold); Text(grades[i].second,color=Color.Gray,fontSize=12.sp) } } } }
-                    item { Spacer(Modifier.height(18.dp)); Text("EXPLORE BY TOPIC",fontWeight=FontWeight.Bold,color=Green,letterSpacing=1.sp); Spacer(Modifier.height(8.dp)) }
-                    items(topics.size) { i -> Card(Modifier.fillMaxWidth().padding(vertical=4.dp),colors=CardDefaults.cardColors(containerColor=Color.White)) { Text("۞   "+topics[i],Modifier.padding(16.dp),color=Green,fontWeight=FontWeight.Medium) } }
+        ) { padding ->
+            when {
+                selectedSubtopic != null -> DetailPlaceholder(selectedSubtopic!!, "Topic: ${selectedTopic ?: ""}", saved, text, muted, surface, fontScale) { selectedSubtopic=null }
+                selectedTopic != null -> TopicDetail(selectedTopic!!, text, muted, surface, fontScale) { selectedSubtopic=it }
+                selectedGrade != null -> EmptyResults("${selectedGrade} narrations", "No verified records are imported for this grading yet.", text, muted)
+                selectedCollection != null -> EmptyResults(selectedCollection!!, "Collection catalogue is prepared. Verified edition data has not yet been imported.", text, muted)
+                else -> when(tab) {
+                    "Topics" -> TopicScreen(text, muted, surface) { selectedTopic=it }
+                    "Search" -> SearchScreen(query, {query=it}, text, muted, surface)
+                    "Quran" -> QuranScreen(text, muted, surface)
+                    "Saved" -> SavedScreen(saved, text, muted) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
+                    else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
             }
+            if (tab=="Settings" && selectedTopic==null && selectedGrade==null && selectedCollection==null) {
+                SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(text: Color, muted: Color, surface: Color, savedCount: Int, onTopics:()->Unit, onGrade:(String)->Unit, onCollection:(String)->Unit, onSettings:()->Unit, onSaved:()->Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal=18.dp)) {
+        item {
+            Spacer(Modifier.height(20.dp))
+            Text("Assalamu Alaikum", fontSize=25.sp, fontWeight=FontWeight.Bold, color=text)
+            Text("Explore Hadith by subject, source and scholarly grading.", color=muted)
+            Spacer(Modifier.height(18.dp))
+            Card(colors=CardDefaults.cardColors(containerColor=Forest), shape=RoundedCornerShape(22.dp), modifier=Modifier.fillMaxWidth().clickable{onTopics()}) {
+                Column(Modifier.padding(20.dp)) {
+                    Text("THE HADITH LIBRARY", color=Gold, fontWeight=FontWeight.Bold, letterSpacing=1.sp)
+                    Text("Find narrations across collections by topic — not only by book.", color=Color.White, fontSize=20.sp, fontWeight=FontWeight.SemiBold, modifier=Modifier.padding(top=8.dp))
+                    Text("Browse all topics  →", color=Color.White, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=14.dp))
+                }
+            }
+            Spacer(Modifier.height(22.dp))
+            Text("AUTHENTICITY CATEGORIES", color=text, fontWeight=FontWeight.Bold, letterSpacing=1.sp)
+        }
+        items(listOf("Sahih","Hasan","Da'if","Mawdu")) { grade ->
+            Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{onGrade(grade)}, colors=CardDefaults.cardColors(containerColor=surface)) {
+                Row(Modifier.padding(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Text("۞", color=Gold, fontSize=22.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Text(grade, color=text, fontWeight=FontWeight.Bold); Text(when(grade){"Sahih"->"Authentic";"Hasan"->"Good";"Da'if"->"Weak";else->"Fabricated — clearly separated"}, color=muted, fontSize=12.sp) }
+                    Icon(Icons.Default.ChevronRight, null, tint=muted)
+                }
+            }
+        }
+        item {
+            Spacer(Modifier.height(16.dp))
+            Text("COLLECTIONS", color=text, fontWeight=FontWeight.Bold, letterSpacing=1.sp)
+        }
+        items(TopicCatalog.collections) { name -> ListRow(name, "Browse source collection", text, muted, surface) { onCollection(name) } }
+        item { Spacer(Modifier.height(12.dp)); Text("Saved narrations: $savedCount", color=muted, modifier=Modifier.clickable{onSaved()}.padding(8.dp)); Text("Reader settings", color=Forest, modifier=Modifier.clickable{onSettings()}.padding(8.dp)); Spacer(Modifier.height(20.dp)) }
+    }
+}
+
+@Composable
+private fun TopicScreen(text:Color, muted:Color, surface:Color, onSelect:(String)->Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
+        item { Text("Explore by topic", color=text, fontSize=24.sp, fontWeight=FontWeight.Bold); Text("Each topic groups narrations from all supported collections.", color=muted, modifier=Modifier.padding(bottom=12.dp)) }
+        items(TopicCatalog.topics) { topic -> ListRow(topic.title, topic.subtitle + " • ${topic.subtopics.size} subtopics", text, muted, surface) { onSelect(topic.id) } }
+    }
+}
+
+@Composable
+private fun TopicDetail(id:String, text:Color, muted:Color, surface:Color, fontScale:Float, onSubtopic:(String)->Unit) {
+    val topic = TopicCatalog.topics.firstOrNull{it.id==id}
+    LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
+        item { Text(topic?.title ?: id, color=text, fontSize=(25*fontScale).sp, fontWeight=FontWeight.Bold); Text(topic?.subtitle ?: "", color=muted, modifier=Modifier.padding(bottom=16.dp)); Text("SUBTOPICS", color=Gold, fontWeight=FontWeight.Bold) }
+        items(topic?.subtopics ?: emptyList()) { sub -> ListRow(sub, "Open topic", text, muted, surface) { onSubtopic(sub) } }
+        item { Text("Narration results will appear here after verified corpus import.", color=muted, modifier=Modifier.padding(12.dp)) }
+    }
+}
+
+@Composable
+private fun DetailPlaceholder(title:String, context:String, saved:MutableList<String>, text:Color, muted:Color, surface:Color, fontScale:Float, onBack:()->Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("‹  Back", color=Forest, modifier=Modifier.clickable{onBack()}.padding(bottom=16.dp))
+        Text(title, color=text, fontSize=(24*fontScale).sp, fontWeight=FontWeight.Bold)
+        Text(context, color=muted, modifier=Modifier.padding(top=4.dp,bottom=18.dp))
+        Card(colors=CardDefaults.cardColors(containerColor=surface)) {
+            Column(Modifier.padding(18.dp)) {
+                Text("No verified narrations loaded", color=text, fontWeight=FontWeight.Bold)
+                Text("This topic is ready to receive records with Arabic original, Hinglish transliteration, Urdu/Hinglish/English translations, collection, book, number, attributed grading and Quran references.", color=muted, modifier=Modifier.padding(top=8.dp))
+            }
+        }
+        Text("Source and grading transparency is preserved for every imported record.", color=muted, modifier=Modifier.padding(top=14.dp))
+    }
+}
+
+@Composable
+private fun SearchScreen(query:String, onQuery:(String)->Unit, text:Color, muted:Color, surface:Color) {
+    Column(Modifier.fillMaxSize().padding(18.dp)) {
+        Text("Search library", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
+        OutlinedTextField(value=query,onValueChange=onQuery,modifier=Modifier.fillMaxWidth().padding(top=12.dp),label={Text("Topic, Arabic, translation, collection or number")},singleLine=true,keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),trailingIcon={ if(query.isNotEmpty()) IconButton(onClick={onQuery("")}){Icon(Icons.Default.Close,null)} })
+        Text("Search scope", color=muted, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=18.dp,bottom=8.dp))
+        listOf("Arabic original","Hinglish transliteration","Urdu translation","Hinglish translation","English translation","Collection and Hadith number","Topic and subtopic").forEach { ListRow(it,"Included when verified records are imported",text,muted,surface){} }
+        Spacer(Modifier.height(12.dp))
+        Text(if(query.isBlank()) "Enter a keyword to search the imported corpus." else "No results yet: the verified Hadith dataset has not been imported.", color=muted)
+    }
+}
+
+@Composable
+private fun QuranScreen(text:Color, muted:Color, surface:Color) {
+    LazyColumn(Modifier.fillMaxSize().padding(18.dp)) {
+        item { Text("Quran references", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold); Text("Verified Surah and Ayah references linked to narrations.", color=muted, modifier=Modifier.padding(bottom=14.dp)) }
+        items(listOf("Surah and Ayah index","Arabic verse text","Urdu translation","Hinglish translation","English translation","Reference relationship")) { ListRow(it,"Available when verified Quran data is imported",text,muted,surface){} }
+        item { Text("Direct quotation and related thematic references will be labelled separately. No verse text is generated or guessed.", color=muted, modifier=Modifier.padding(top=12.dp)) }
+    }
+}
+
+@Composable
+private fun SavedScreen(saved:List<String>, text:Color, muted:Color, onRemove:(String)->Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("Saved narrations", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
+        if(saved.isEmpty()) Text("Your bookmarks will appear here. Save a narration from its reading screen.", color=muted, modifier=Modifier.padding(top=12.dp))
+        else saved.forEach { id -> ListRow(id,"Saved item",text,muted,Color.White){onRemove(id)} }
+    }
+}
+
+@Composable
+private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, text:Color, muted:Color) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("Reader settings", color=text, fontSize=25.sp, fontWeight=FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().padding(top=18.dp),verticalAlignment=Alignment.CenterVertically) { Column(Modifier.weight(1f)){Text("Dark mode",color=text);Text("Comfortable low-light reading",color=muted,fontSize=12.sp)}; Switch(dark,onDark) }
+        Text("Reading font size", color=text, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=22.dp))
+        Slider(value=scale,onValueChange=onScale,valueRange=0.85f..1.5f)
+        Text("Preview size: ${(16*scale).toInt()} sp", color=muted)
+        Text("Offline-first design • No advertisements • No account required", color=muted, modifier=Modifier.padding(top=24.dp))
+        Text("Corpus status: awaiting licensed and verified source data.", color=muted, modifier=Modifier.padding(top=8.dp))
+    }
+}
+
+@Composable
+private fun EmptyResults(title:String, message:String, text:Color, muted:Color) {
+    Column(Modifier.fillMaxSize().padding(22.dp)) { Text(title,color=text,fontSize=24.sp,fontWeight=FontWeight.Bold); Text(message,color=muted,modifier=Modifier.padding(top=10.dp)) }
+}
+
+@Composable
+private fun ListRow(title:String, subtitle:String, text:Color, muted:Color, surface:Color, onClick:()->Unit) {
+    Card(Modifier.fillMaxWidth().padding(vertical=4.dp).clickable{onClick()}, colors=CardDefaults.cardColors(containerColor=surface), shape=RoundedCornerShape(14.dp)) {
+        Row(Modifier.padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Text(title,color=text,fontWeight=FontWeight.SemiBold); Text(subtitle,color=muted,fontSize=11.sp) }
+            Icon(Icons.Default.ChevronRight,null,tint=muted)
         }
     }
 }
