@@ -24,8 +24,7 @@ class LocalHadithRepository(records: List<HadithRecord> = emptyList()) : HadithR
             record.arabicText.isNotBlank() &&
             record.collectionName.isNotBlank() &&
             record.bookName.isNotBlank() &&
-            record.hadithNumber.isNotBlank() &&
-            record.gradingOpinions.isNotEmpty()
+            record.hadithNumber.isNotBlank()
     }
 
     override suspend fun search(query: String): List<HadithRecord> {
