@@ -367,7 +367,7 @@ private fun QuranScreen(text:Color, muted:Color, surface:Color, records:List<org
                     Text("${ref.surahName} ${ref.surahNumber}:${ref.ayahStart}${if(ref.ayahEnd>ref.ayahStart) "-${ref.ayahEnd}" else ""}", color=text, fontWeight=FontWeight.Bold)
                     Text(if(ref.relationship == org.sahihhadith.explorer.data.ReferenceRelationship.DIRECT_QUOTATION) "Direct quotation" else "Related theme", color=Gold, fontSize=12.sp)
                     ref.arabicText?.let { Text(it, color=text, modifier=Modifier.padding(top=8.dp)) }
-                    Text("${record.collectionName} • #${record.hadithNumber}", color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
+                    Text(referencePreview(record), color=muted, fontSize=11.sp, modifier=Modifier.padding(top=8.dp))
                     record.sourceAttribution?.let { Text("Source: $it", color=muted, fontSize=10.sp, modifier=Modifier.padding(top=3.dp)) }
                 }
             }
