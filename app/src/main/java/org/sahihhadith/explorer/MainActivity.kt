@@ -85,11 +85,9 @@ private fun SahihHadithApp(context: Context) {
                     "Search" -> SearchScreen(query, {query=it}, text, muted, surface)
                     "Quran" -> QuranScreen(text, muted, surface)
                     "Saved" -> SavedScreen(saved, text, muted) { key -> saved.remove(key); prefs.edit().putStringSet("saved", saved.toSet()).apply() }
+                    "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
-            }
-            if (tab=="Settings" && selectedTopic==null && selectedGrade==null && selectedCollection==null) {
-                SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted)
             }
         }
     }
