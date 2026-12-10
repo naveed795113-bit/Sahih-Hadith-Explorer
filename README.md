@@ -1,6 +1,6 @@
 # Sahih Hadith Explorer
 
-Native Android Hadith research app built with Kotlin and Jetpack Compose. The intended reading model separates Arabic original, Hinglish pronunciation, natural Hinglish meaning, Urdu and English translations, source citations, and attributed scholarly grading.
+Native Android Hadith research app built with Kotlin and Jetpack Compose. The reader prioritizes Arabic original and Hinglish transliteration, with source citations and attributed scholarly grading.
 
 ## Current application foundation
 - Topic catalogue with Salah and other major subjects and subtopics.
@@ -10,7 +10,7 @@ Native Android Hadith research app built with Kotlin and Jetpack Compose. The in
 - Strict versioned corpus importer at `HadithCorpusImporter.kt`.
 
 ## Corpus status
-The Android GitHub Actions build now fetches the Unlicense Arabic editions for Sahih al-Bukhari and Sahih Muslim and bundles the generated JSON as an offline asset. This is an Arabic-source baseline, not a claim that every Sahih narration across every collection has been included. Source-provided grading is retained when present; missing grading stays Unverified. No natural Hinglish meaning is invented. If a record has no approved pronunciation transliteration, the reader shows a clearly labelled mechanical Arabic-to-Roman reading aid and warns that it is not a scholarly recitation guide. Topic classification and source-by-source completeness review remain outstanding.
+The Android GitHub Actions build fetches the Unlicense Arabic editions for Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami' at-Tirmidhi, Sunan an-Nasa'i and Sunan Ibn Majah, then bundles the generated JSON as an offline asset. Bukhari and Muslim are placed in Sahih by their canonical collection classification; the four Sunan books use only explicit upstream grading observations, and records without a supplied grade remain Unverified. The six-book import is not a claim that every Sahih narration in every Hadith collection has been included. The reader displays Arabic original and Hinglish transliteration; it does not substitute a natural-language meaning for transliteration. If a source pronunciation is absent, a mechanical Arabic-to-Roman fallback is shown and clearly identified. Topic tagging is based on source book/chapter headings and still requires a source-by-source review.
 
 ## Corpus import format (schema version 1)
 A JSON file is imported as a root object with `schema_version: 1`, a non-empty `dataset_id`, and a `records` array. A syntactically valid empty starter file is provided at `docs/hadith-corpus-template.json`; replace the dataset ID and populate it only with records whose text, translation and redistribution rights have been checked; any supplied grading must be source-attributed. Each record requires:
@@ -29,7 +29,7 @@ Every record and translation must retain its own source/credit line. Grade opini
 - https://rasikh.ai/roman/terms?text=en
 
 ## Corpus source audit
-See [docs/CORPUS_SOURCE_AUDIT.md](docs/CORPUS_SOURCE_AUDIT.md) for the source-by-source licensing and Hinglish coverage assessment. The current research did not identify a complete redistribution-cleared Arabic-to-Hinglish phonetic corpus. The build therefore uses a public-domain Arabic source baseline and labels generated pronunciation as unverified.
+See [docs/CORPUS_SOURCE_AUDIT.md](docs/CORPUS_SOURCE_AUDIT.md) for the source-by-source licensing and Hinglish coverage assessment. The current research did not identify a complete redistribution-cleared Arabic-to-Hinglish phonetic corpus. The build therefore uses public-domain Arabic source texts and labels generated pronunciation as unverified.
 
 ## Build
 GitHub Actions runs the Android debug build with Java 17. Open the repository in Android Studio to build and run on a device.
