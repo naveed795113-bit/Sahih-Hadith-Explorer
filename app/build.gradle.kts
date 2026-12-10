@@ -21,6 +21,14 @@ android {
         jvmTarget = "17"
     }
     buildFeatures { compose = true }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            // Produces an installable test release APK in CI. Replace with a
+            // private production signing key before any Play Store release.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
