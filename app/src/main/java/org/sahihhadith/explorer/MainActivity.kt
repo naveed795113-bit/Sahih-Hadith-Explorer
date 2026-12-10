@@ -127,7 +127,7 @@ private fun SahihHadithApp(context: Context) {
                     "Topics" -> TopicScreen(text, muted, surface) { selectedTopic=it }
                     "Search" -> SearchScreen(query, {query=it}, text, muted, surface, corpus.orEmpty(), onOpen = { record -> selectedRecord=record })
                     "Quran" -> QuranScreen(text, muted, surface, corpus.orEmpty())
-                    "Saved" -> HadithListScreen("Saved narrations", corpus.orEmpty().filter { saved.contains(it.id) }, text, muted, surface, fontScale, { selectedRecord=it }, { saved.remove(it.id); prefs.edit().putStringSet("saved", saved.toSet()).apply() })
+                    "Saved" -> HadithListScreen("Saved narrations", corpus.orEmpty().filter { saved.contains(it.id) }, text, muted, surface, fontScale, { selectedRecord=it }, { tab="Home" })
                     "Settings" -> SettingsScreen(dark, { dark=it; prefs.edit().putBoolean("dark",it).apply() }, fontScale, { fontScale=it; prefs.edit().putFloat("font",it).apply() }, text, muted, corpusStatus, { corpusPicker.launch(arrayOf("application/json", "text/json", "text/plain")) })
                     else -> HomeScreen(text, muted, surface, saved.size, onTopics={tab="Topics"}, onGrade={selectedGrade=it}, onCollection={selectedCollection=it}, onSettings={tab="Settings"}, onSaved={tab="Saved"})
                 }
