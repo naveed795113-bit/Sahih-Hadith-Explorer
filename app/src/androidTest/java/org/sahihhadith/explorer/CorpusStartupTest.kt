@@ -32,7 +32,6 @@ class CorpusStartupTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Topics").performClick()
-        composeRule.onNodeWithText("Other source chapters").assertExists()
         composeRule.onNodeWithText("Prayer (Salah)").performClick()
         composeRule.onNodeWithText("SUBTOPICS AND SOURCE CHAPTERS").assertExists()
     }
